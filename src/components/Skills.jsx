@@ -2,9 +2,10 @@ import {
 	SiPython, SiJavascript, SiTypescript, SiCplusplus, SiLua, SiReact, 
 	SiSolidity, SiLinux, SiGit, SiSelenium,
 	SiDocker, SiFirebase, SiDjango, SiFlask, SiMongodb, SiApachespark,
-	SiUnity, SiGodotengine, SiEthereum, SiGithub, SiPostman
+	SiUnity, SiGodotengine, SiEthereum, SiGithub, SiPostman,
+	SiPostgresql, SiN8N, SiFastapi
 } from 'react-icons/si';
-import { FaMeteor, FaDatabase } from 'react-icons/fa';
+import { FaMeteor } from 'react-icons/fa';
 import './Skills.css';
 
 const SiFrappe = (props) => (
@@ -29,6 +30,7 @@ const SKILL_GROUPS = [
 			{ name: 'C++', icon: <SiCplusplus /> },
 			{ name: 'Lua', icon: <SiLua /> },
 			{ name: 'Solidity', icon: <SiSolidity /> },
+			{ name: 'PostgreSQL', icon: <SiPostgresql /> },
 		],
 	},
 	{
@@ -38,10 +40,10 @@ const SKILL_GROUPS = [
 			{ name: 'React', icon: <SiReact /> },
 			{ name: 'Django', icon: <SiDjango /> },
 			{ name: 'Flask', icon: <SiFlask /> },
+			{ name: 'FastAPI', icon: <SiFastapi /> },
 			{ name: 'Frappe', icon: <SiFrappe /> },
 			{ name: 'MongoDB', icon: <SiMongodb /> },
 			{ name: 'Firebase', icon: <SiFirebase /> },
-			{ name: 'SQL', icon: <FaDatabase /> },
 		],
 	},
 	{
@@ -66,6 +68,7 @@ const SKILL_GROUPS = [
 			{ name: 'Ethers.js', icon: <SiEthereum /> },
 			{ name: 'PySpark', icon: <SiApachespark /> },
 			{ name: 'Selenium', icon: <SiSelenium /> },
+			{ name: 'n8n', icon: <SiN8N /> },
 		],
 	},
 ];
