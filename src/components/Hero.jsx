@@ -1,35 +1,47 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
+import { CONTACT_EMAIL, useCopyEmail } from "../hooks/useCopyEmail";
+import { useReducedMotion } from "../hooks/useReducedMotion";
 import GameOfLife from "./GameOfLife";
 import "./Hero.css";
 
 const GLYPHS = "abcdefghijklmnopqrstuvwxyz0123456789";
 const DEFAULT_TEXT = "ahmedabad / remote";
 
-function buildStatsString(stats) {
-	if (!stats) return "conway's game of life";
-	return `conway's game of life / gen ${stats.generation} / pop ${stats.population} / density ${stats.density}%`;
-}
+const EMAIL_LABEL = {
+	idle: "email",
+	copied: "copied!",
+	error: CONTACT_EMAIL,
+};
 
 export default function Hero() {
 	const [loaded, setLoaded] = useState(false);
-	const [emailCopied, setEmailCopied] = useState(false);
-	const [isHovered, setIsHovered] = useState(false);
 	const [pillText, setPillText] = useState(DEFAULT_TEXT);
+	const [copyState, copyEmail] = useCopyEmail();
+	const reducedMotion = useReducedMotion();
 
-	const lifeStats = useRef(null);
 	const pillTextRef = useRef(DEFAULT_TEXT);
 	const animIntervalRef = useRef(null);
-	const liveIntervalRef = useRef(null);
+	const resetTimerRef = useRef(null);
+	const reducedMotionRef = useRef(reducedMotion);
+
+	useEffect(() => { reducedMotionRef.current = reducedMotion; }, [reducedMotion]);
 
 	useEffect(() => {
 		const timer = setTimeout(() => setLoaded(true), 500);
 		return () => clearTimeout(timer);
 	}, []);
 
-	const runScramble = useCallback((targetText, onComplete) => {
+	const runScramble = useCallback((targetText) => {
 		clearInterval(animIntervalRef.current);
-		clearInterval(liveIntervalRef.current);
+
+		// Reduced motion: the pill still swaps its text, it just does not
+		// churn through glyphs to get there.
+		if (reducedMotionRef.current) {
+			setPillText(targetText);
+			pillTextRef.current = targetText;
+			return;
+		}
 
 		const fromText = pillTextRef.current;
 		const maxLen = Math.max(fromText.length, targetText.length);
@@ -72,7 +84,6 @@ export default function Hero() {
 				clearInterval(animIntervalRef.current);
 				setPillText(targetText);
 				pillTextRef.current = targetText;
-				if (onComplete) onComplete();
 				return;
 			}
 
@@ -81,110 +92,89 @@ export default function Hero() {
 		}, FRAME_INTERVAL);
 	}, []);
 
-	const handleMouseEnter = () => {
-		setIsHovered(true);
-		const target = buildStatsString(lifeStats.current);
-		runScramble(target, () => {
-			liveIntervalRef.current = setInterval(() => {
-				if (lifeStats.current) {
-					const updated = buildStatsString(lifeStats.current);
-					setPillText(updated);
-					pillTextRef.current = updated;
-				}
-			}, 300);
-		});
-	};
-
-	const handleMouseLeave = () => {
-		setIsHovered(false);
-		runScramble(DEFAULT_TEXT);
-	};
-
-	const handleCopyEmail = (e) => {
-		e.preventDefault();
-		navigator.clipboard.writeText('hello@veermehta.dev');
-		setEmailCopied(true);
-		setTimeout(() => setEmailCopied(false), 2000);
-	};
-
-	const handleStats = useCallback((stats) => {
-		lifeStats.current = stats;
-	}, []);
+	// The palette's "reseed life" replays the opening bloom; the pill reports
+	// it and scrambles back to the location after a beat.
+	useEffect(() => {
+		const onReseed = () => {
+			clearTimeout(resetTimerRef.current);
+			runScramble("reseeded");
+			resetTimerRef.current = setTimeout(() => runScramble(DEFAULT_TEXT), 1600);
+		};
+		window.addEventListener("vm:life-reseed", onReseed);
+		return () => window.removeEventListener("vm:life-reseed", onReseed);
+	}, [runScramble]);
 
 	useEffect(() => {
 		return () => {
 			clearInterval(animIntervalRef.current);
-			clearInterval(liveIntervalRef.current);
+			clearTimeout(resetTimerRef.current);
 		};
 	}, []);
 
 	return (
-		<>
-			<section className="hero" id="hero-section">
-				<GameOfLife onStats={handleStats} />
-				<div className="hero-container">
-					<div className={`hero-content ${loaded ? "show" : ""}`}>
-						<div 
-							className="hero-eyebrow"
-							onMouseEnter={handleMouseEnter}
-							onMouseLeave={handleMouseLeave}
-						>
-							<span className={`hero-eyebrow-pill ${isHovered ? "active" : ""}`}>
-								{pillText}
-							</span>
+		<section className="hero" id="hero-section">
+			<GameOfLife />
+			<div className="hero-container">
+				<div className={`hero-content ${loaded ? "show" : ""}`}>
+					<span className="hero-eyebrow-pill" data-life-clear aria-label="Location">
+						{pillText}
+					</span>
+
+					<h1 className="hero-name" data-life-clear>Veer&nbsp;Mehta</h1>
+
+					<p className="hero-summary" data-life-clear>
+						I spend most of my free time building games, configuring and learning
+						Linux, and tinkering with my home server &amp; software systems. Most
+						of my projects start from simple curiosity and evolve into tools I
+						can build, break, and optimize.
+					</p>
+
+					<div className="hero-console" aria-label="Quick profile">
+						<div className="console-cell" data-life-clear>
+							<span>interests</span>
+							<strong>backend, linux, systems dev</strong>
 						</div>
-						<h1 className="hero-name">
-							Veer Mehta
-						</h1>
-						<p className="hero-summary">
-							I spend most of my free time building games, configuring and learning Linux, and tinkering with my home server & software systems.
-							Most of my projects start from simple curiosity and evolve into tools I can build, break, and optimize.
-						</p>
-						<div className="hero-console" aria-label="Quick profile">
-							<div className="console-cell">
-								<span>interests</span>
-								<strong>backend, linux, systems dev</strong>
-							</div>
-							<div className="console-cell">
-								<span>stack</span>
-								<strong>react / node / python / pgsql</strong>
-							</div>
-							<div className="console-cell">
-								<span>learning</span>
-								<strong>golang, opengl</strong>
-							</div>
+						<div className="console-cell" data-life-clear>
+							<span>stack</span>
+							<strong>react / node / python / pgsql</strong>
 						</div>
-						<div className="hero-actions">
-							<a
-								href="https://github.com/veer-mehta"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="hero-action primary"
-							>
-								<FaGithub /> github
-							</a>
-							<a
-								href="https://linkedin.com/in/viirmehta"
-								target="_blank"
-								rel="noopener noreferrer"
-								className="hero-action"
-							>
-								<FaLinkedin /> linkedin
-							</a>
-							<a 
-								href="#email" 
-								onClick={handleCopyEmail} 
-								className="hero-action"
-							>
-								<FaEnvelope /> {emailCopied ? 'copied!' : 'email'}
-							</a>
-							<a href="/VeerMehtaResume.pdf" download className="hero-action">
-								<FaFileAlt /> resume
-							</a>
+						<div className="console-cell" data-life-clear>
+							<span>learning</span>
+							<strong>golang, opengl</strong>
 						</div>
 					</div>
+
+					<div className="hero-actions" data-life-clear>
+						<a
+							href="https://github.com/veer-mehta"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hero-action primary"
+						>
+							<FaGithub /> github
+						</a>
+						<a
+							href="https://linkedin.com/in/viirmehta"
+							target="_blank"
+							rel="noopener noreferrer"
+							className="hero-action"
+						>
+							<FaLinkedin /> linkedin
+						</a>
+						<a
+							href={`mailto:${CONTACT_EMAIL}`}
+							onClick={copyEmail}
+							className="hero-action"
+						>
+							<FaEnvelope />{" "}
+							<span aria-live="polite">{EMAIL_LABEL[copyState]}</span>
+						</a>
+						<a href="/VeerMehtaResume.pdf" download className="hero-action">
+							<FaFileAlt /> resume
+						</a>
+					</div>
 				</div>
-			</section>
-		</>
+			</div>
+		</section>
 	);
 }

@@ -1,31 +1,26 @@
 .hero {
-	min-height: 100vh;
+	/* Matches .section: the sticky nav occupies the band above. */
+	min-height: var(--frame);
 	display: flex;
 	align-items: center;
 	width: 100%;
 	position: relative;
 	overflow: hidden;
 	background-color: var(--bg-primary);
-	isolation: isolate;
-	z-index: 2;
-}
-
-.hero::before {
-	content: "";
-	position: absolute;
-	inset: 0;
-	z-index: 1;
-	background: linear-gradient(90deg, rgb(var(--black-rgb) / 0.95) 0%, rgb(var(--black-rgb) / 0.7) 45%, transparent 100%);
-	pointer-events: none;
 }
 
 .hero-container {
-	max-width: 1120px;
+	max-width: 1180px;
 	margin: 0 auto;
 	width: 100%;
-	padding: 120px 24px 80px;
+	/* The navbar is sticky and in flow, so it already reserves its own
+	   band above this. No nav clearance needed here. */
+	padding: 40px 24px 28px;
 	position: relative;
 	z-index: 2;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
 }
 
 .hero-content {
@@ -34,40 +29,34 @@
 	transition: opacity 1.4s cubic-bezier(0.16, 1, 0.3, 1), transform 1.4s cubic-bezier(0.16, 1, 0.3, 1);
 	position: relative;
 	z-index: 1;
-	max-width: 980px;
-}
-
-.hero-eyebrow {
+	width: 100%;
+	flex: 1;
 	display: flex;
-	flex-wrap: wrap;
-	gap: 10px;
-	margin-bottom: 20px;
-	font-family: var(--font-mono);
-	font-size: 0.82rem;
-	font-weight: 700;
-	text-transform: lowercase;
-	cursor: default;
+	flex-direction: column;
+	justify-content: center;
+	align-items: flex-start;
+	min-height: 0;
 }
 
 .hero-eyebrow-pill {
+	font-family: var(--font-mono);
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: lowercase;
+	letter-spacing: 0.06em;
+	cursor: default;
 	display: inline-flex;
 	align-items: center;
-	justify-content: center;
 	border: 1px solid var(--border-color);
 	border-radius: 999px;
-	padding: 6px 14px;
-	background: rgb(var(--black-rgb) / 0.36);
+	padding: 7px 16px 7px 13px;
+	background: rgb(var(--black-rgb) / 0.5);
 	line-height: 1;
-	color: var(--muted);
+	color: var(--text);
 	white-space: nowrap;
-	transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease;
+	transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
 	user-select: none;
-}
-
-.hero-eyebrow-pill.active {
-	border-color: var(--border-color);
-	color: var(--white);
-	background: rgb(var(--black-rgb) / 0.55);
+	backdrop-filter: blur(3px);
 }
 
 .hero-content.show {
@@ -75,30 +64,35 @@
 	transform: translateY(0);
 }
 
+/* The field is black at rest now, so nothing is competing with the type and
+   it can be set as large as the frame allows. min() keeps it inside a short
+   viewport: at 1280x600 an unclamped 12vw would overflow the frame alone. */
 .hero-name {
 	font-family: var(--font-serif);
-	font-size: clamp(3.8rem, 10vw, 7.5rem);
+	font-size: clamp(4rem, min(11.5vw, 17dvh), 9.5rem);
 	font-weight: 700;
 	color: var(--white);
-	margin-bottom: 22px;
-	line-height: 0.95;
-	letter-spacing: 0.01em;
+	margin: 18px 0 10px;
+	line-height: 0.88;
+	letter-spacing: -0.02em;
+	text-shadow: 0 2px 8px rgb(var(--black-rgb) / 0.6);
 }
 
 .hero-summary {
 	font-family: var(--font-mono);
 	color: var(--muted);
-	font-size: 1.06rem;
+	font-size: 1.02rem;
 	line-height: 1.8;
-	max-width: 740px;
-	margin: 18px 0 0;
+	max-width: 62ch;
+	margin: 0;
+	text-shadow: 0 1px 3px rgb(var(--black-rgb) / 0.5);
 }
 
 .hero-console {
 	display: flex;
-	gap: 48px;
-	max-width: 840px;
-	margin-top: 40px;
+	gap: 56px;
+	margin-top: 34px;
+	flex-wrap: wrap;
 }
 
 .hero-console .console-cell {
@@ -108,7 +102,6 @@
 	background: transparent;
 	padding: 0;
 	min-height: auto;
-	flex: 1;
 }
 
 .hero-console span {
@@ -118,22 +111,23 @@
 	font-weight: 700;
 	text-transform: lowercase;
 	letter-spacing: 0.05em;
+	text-shadow: 0 1px 2px rgb(var(--black-rgb) / 0.4);
 }
 
 .hero-console strong {
 	font-family: var(--font-mono);
 	color: var(--white);
-	font-size: 0.95rem;
+	font-size: 0.9rem;
 	font-weight: 700;
 	line-height: 1.4;
-	white-space: nowrap;
+	text-shadow: 0 1px 3px rgb(var(--black-rgb) / 0.6);
 }
 
 .hero-actions {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 12px;
-	margin-top: 36px;
+	margin-top: 28px;
 }
 
 .hero-action {
@@ -152,9 +146,9 @@
 }
 
 .hero-action.primary {
-	background: var(--secondary);
+	background: var(--accent);
 	color: var(--bg-primary);
-	border-color: var(--secondary);
+	border-color: var(--accent);
 }
 
 .hero-action:hover {
@@ -165,8 +159,8 @@
 
 .hero-action.primary:hover {
 	background: transparent;
-	color: var(--secondary);
-	border-color: var(--secondary);
+	color: var(--accent);
+	border-color: var(--accent);
 }
 
 @media (max-width: 768px) {
@@ -176,33 +170,42 @@
 	}
 
 	.hero-container {
-		padding: 90px 20px 60px;
+		padding: 32px 20px 24px;
 	}
 
-	.hero-eyebrow {
-		justify-content: flex-start;
-		margin-bottom: 20px;
+	.hero-eyebrow-pill {
+		white-space: normal;
+		border-radius: 14px;
+		text-align: center;
+		line-height: 1.5;
 	}
 
 	.hero-name {
-		font-size: clamp(2.8rem, 11vw, 3.8rem);
+		font-size: clamp(2.4rem, 12vw, 3.4rem);
 		margin-bottom: 16px;
 		word-break: break-word;
 	}
 
 	.hero-summary {
-		margin-left: 0;
-		margin-right: 0;
-		font-size: 0.95rem;
-		line-height: 1.7;
+		margin: 0;
+		font-size: 0.86rem;
+		line-height: 1.65;
 		padding: 0;
 	}
 
 	.hero-console {
-		flex-direction: column;
-		gap: 20px;
+		gap: 16px;
 		text-align: left;
-		margin-top: 32px;
+		margin-top: 24px;
+	}
+
+	.hero-console .console-cell {
+		gap: 4px;
+	}
+
+	.hero-console strong {
+		white-space: normal;
+		font-size: 0.9rem;
 	}
 
 	.hero-actions {
@@ -214,5 +217,54 @@
 	.hero-action {
 		width: 100%;
 		justify-content: center;
+		min-height: 48px;
+	}
+}
+/* Desktop scroll-snap: one frame tall. The content block centres itself
+   inside whatever is left, so these values are margin for the automaton to
+   show through rather than spacing the content depends on. */
+@media (min-width: 1024px) {
+	.hero-container {
+		padding: 44px 24px 26px;
+	}
+}
+
+/* Laptop heights (1366x768 gives a ~700px frame, not 733). The hero's
+   type is a fixed size, so the padding has to give way instead. */
+@media (min-width: 1024px) and (max-height: 820px) {
+	.hero-container {
+		padding: 28px 24px 20px;
+	}
+
+	.hero-console {
+		margin-top: 24px;
+	}
+}
+
+/* Short frames: the name is the single biggest thing here, so it gives way
+   first — 17dvh of a 600px viewport is still 102px of type before any of
+   the copy below it has been laid out. */
+@media (min-width: 1024px) and (max-height: 680px) {
+	.hero-container {
+		padding: 14px 24px 12px;
+	}
+
+	.hero-name {
+		font-size: clamp(2.4rem, min(8vw, 12dvh), 4.4rem);
+		margin: 8px 0 6px;
+	}
+
+	.hero-summary {
+		font-size: 0.88rem;
+		line-height: 1.6;
+	}
+
+	.hero-console {
+		margin-top: 16px;
+		gap: 32px;
+	}
+
+	.hero-actions {
+		margin-top: 18px;
 	}
 }

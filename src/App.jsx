@@ -1,26 +1,27 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
-import Footer from './components/Footer';
 import Home from './pages/Home';
-import Blog from './pages/Blog';
-import BlogPost from './pages/BlogPost';
-import AllProjects from './pages/AllProjects';
+import NotFound from './pages/NotFound';
+import CommandPalette from './components/CommandPalette';
 
 function App() {
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) {
         return;
       }
 
-      const scrollAmount = 100;
-      if (e.key === 'j') {
-        window.scrollBy({ top: scrollAmount, behavior: 'smooth' });
-      } else if (e.key === 'k') {
-        window.scrollBy({ top: -scrollAmount, behavior: 'smooth' });
-      } else if (e.key === 'G') {
-        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+      if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
+      if (e.key === '/') {
+        e.preventDefault();
+        setPaletteOpen(true);
       }
     };
 
@@ -30,14 +31,17 @@ function App() {
 
   return (
     <>
-      <Navbar />
+      <Navbar
+        paletteOpen={paletteOpen}
+        onTogglePalette={() => setPaletteOpen((v) => !v)}
+      />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      {/* Each page owns its footer. On the home page it is the last row of
+          the links section by design, so App must not add a second one. */}
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/blog" element={<Blog />} />
-        <Route path="/blog/:id" element={<BlogPost />} />
-        <Route path="/projects" element={<AllProjects />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
-      <Footer />
     </>
   );
 }

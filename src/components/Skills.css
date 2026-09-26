@@ -1,195 +1,408 @@
-.skills-section {
-	padding: 40px 24px 120px;
+/* Skills — full-bleed tier table: header in corner cell × S/A/B/C rows */
+
+:root {
+	--tier-s: #d43e39;
+	--tier-a: #ffa735;
+	--tier-b: #1fb356;
+	--tier-c: #3fbdff;
 }
 
-.skills-grid-modern {
-	display: grid;
-	grid-template-columns: repeat(12, 1fr);
-	gap: 60px;
-	margin-top: 80px;
-	align-items: start;
+#skills {
+	/* Flush at both ends: the header rule sits under the nav and the last
+	   tier row's bottom border lands on the frame edge. The table is
+	   full-bleed horizontally, so a bottom inset just read as a gap. */
+	padding: 0;
 }
 
-.skill-category-group {
-	grid-column: span 6;
+#skills .section-header-row {
+	margin-inline: 0;
+	padding-inline: 24px;
+}
+
+.tier-table {
 	display: flex;
 	flex-direction: column;
-	gap: 40px;
+	width: 100%;
+	flex: 1;
 }
 
-
-
-.skill-category-group.is-expanded {
-	grid-column: span 8;
+.tier-row {
+	display: grid;
+	grid-template-columns: 200px repeat(4, 1fr);
+	min-height: 84px;
+	flex: 1;
+	border-top: 1px solid var(--border-color);
 }
 
-.skill-category-group.is-compact {
-	grid-column: span 4;
+.tier-header-row {
+	flex: 0 0 auto;
+	min-height: 0;
 }
 
-.category-header {
-	padding-bottom: 16px;
+.tier-row:last-child {
 	border-bottom: 1px solid var(--border-color);
+}
+
+/* Header row — "Proficiency" label above the tier column */
+.tier-corner {
 	display: flex;
-	align-items: baseline;
-	gap: 24px;
-}
-
-.category-index {
+	align-items: center;
+	padding: 12px 14px;
 	font-family: var(--font-mono);
-	font-size: 0.85rem;
+	font-size: 0.66rem;
 	font-weight: 700;
-	color: var(--grey);
-}
-
-.category-name {
-	font-family: var(--font-serif);
-	font-size: 2rem;
-	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
 	color: var(--white);
-	text-transform: lowercase;
-	opacity: 0.95;
+	min-width: 0;
 }
 
-.skills-sub-grid {
+.tier-col-header {
+	display: flex;
+	align-items: center;
+	font-family: var(--font-mono);
+	font-size: 0.66rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.14em;
+	color: var(--white);
+	padding: 12px 14px;
+	border-left: 1px solid var(--border-color);
+	min-width: 0;
+}
+
+/* Proficiency cell — the only background in the table. */
+.tier-label {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-family: 'Press Start 2P', 'Martian Mono', monospace;
+	font-size: 1.5rem;
+	color: #0a0e0c;
+	position: relative;
+	z-index: 2;
+}
+
+/* Hover hint — plain-language meaning of the tier, shown inside the cell: the
+   inverse of a skill card's hover (dark square, coloured text), inset evenly
+   so it keeps the label cell's square. */
+.tier-label::after {
+	content: "";
+	position: absolute;
+	inset: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	padding: 10px 12px;
+	background: rgb(10 14 12 / 0.97);
+	border: 1px solid var(--border-color);
+	border-radius: 16px;
+	font-family: var(--font-mono);
+	font-size: 0.82rem;
+	font-weight: 700;
+	line-height: 1.45;
+	letter-spacing: 0.02em;
+	text-transform: lowercase;
+	color: var(--white);
+	opacity: 0;
+	transform: scale(0.94);
+	transition: opacity 0.2s ease, transform 0.2s ease;
+	pointer-events: none;
+	z-index: 20;
+}
+
+.tier-label:hover {
+	z-index: 20;
+}
+
+.tier-label:hover::after {
+	opacity: 1;
+	transform: scale(1);
+}
+
+/* The hint text is 13px bold, so it needs 4.5:1, and the darkened
+   --tier-s fill only reaches 4.21. Lightened just past that. The border
+   stays on the token. */
+.tier-s .tier-label::after { content: "things I'm very good at"; border-color: var(--tier-s); color: #d74945; }
+.tier-a .tier-label::after { content: "things I'm good at"; border-color: var(--tier-a); color: var(--tier-a); }
+.tier-b .tier-label::after { content: "things I'm comfortable with"; border-color: var(--tier-b); color: var(--tier-b); }
+.tier-c .tier-label::after { content: "things I've worked with"; border-color: var(--tier-c); color: var(--tier-c); }
+
+.tier-s .tier-label { background: var(--tier-s); }
+.tier-a .tier-label { background: var(--tier-a); }
+.tier-b .tier-label { background: var(--tier-b); }
+.tier-c .tier-label { background: var(--tier-c); }
+
+.tier-cell {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 4px;
+	justify-content: center;
+	align-content: center;
+	gap: 10px;
+	padding: 10px;
+	border-left: 1px solid var(--border-color);
+	min-width: 0;
+	background: transparent;
 }
 
-.skill-category-group.is-right .category-header {
-	justify-content: flex-end;
-}
-
-.skill-category-group.is-right .skills-sub-grid {
-	justify-content: flex-end;
-}
-
-
+/* Skill cell — identical size for every skill, no borders */
 .skill-card {
-	width: 80px;
-	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	padding: 10px 0;
+	width: 116px;
+	height: 100px;
+	background: transparent;
+	border: none;
+	border-radius: 4px;
+	transition: transform 0.25s ease, background 0.25s ease;
+	cursor: pointer;
+	box-sizing: border-box;
 }
 
-.skill-card-inner {
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-	gap: 10px;
+.skill-card:hover,
+.skill-card:focus-visible {
+	transform: scale(1.05);
+	z-index: 10;
+}
+
+.skill-card:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+/* Hover fill is its own square element rather than the card background, so it
+   echoes the square tier cells; z-index -1 keeps it behind the in-flow content. */
+.skill-card {
 	position: relative;
 }
+
+.skill-card::before {
+	content: "";
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	translate: -50% -50%;
+	width: 100%;
+	aspect-ratio: 1;
+	border-radius: 16px;
+	background: var(--tier-fill, transparent);
+	opacity: 0;
+	transition: opacity 0.25s ease;
+	pointer-events: none;
+	z-index: -1;
+}
+
+.skill-card:hover::before,
+.skill-card:focus-visible::before {
+	opacity: 1;
+}
+
+/* Hover highlights with the row's tier color */
+.tier-s .skill-card { --tier-fill: var(--tier-s); }
+.tier-a .skill-card { --tier-fill: var(--tier-a); }
+.tier-b .skill-card { --tier-fill: var(--tier-b); }
+.tier-c .skill-card { --tier-fill: var(--tier-c); }
 
 .skill-icon {
 	font-size: 2.5rem;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	color: #666;
-	transition: all 0.4s cubic-bezier(0.2, 0, 0, 1);
+	color: var(--white);
+	opacity: 0.85;
+	transition: opacity 0.25s ease, color 0.25s ease;
 }
 
-.skill-card:hover .skill-icon {
-	color: var(--white);
-	transform: translateY(-4px);
-	filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.65));
+.skill-card:hover .skill-icon,
+.skill-card:focus-visible .skill-icon {
+	color: #0a0e0c;
+	opacity: 1;
 }
 
 .skill-name {
 	font-family: var(--font-mono);
-	font-size: 0.68rem;
+	font-size: 0.74rem;
 	font-weight: 700;
-	color: #666;
+	color: var(--grey);
 	text-align: center;
-	transition: color 0.3s ease;
-	letter-spacing: 0.02em;
+	transition: color 0.25s ease;
+	letter-spacing: 0.01em;
+	margin-top: 6px;
+	white-space: nowrap;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
-.skill-card:hover .skill-name {
-	color: var(--accent);
+.skill-card:hover .skill-name,
+.skill-card:focus-visible .skill-name {
+	color: #0a0e0c;
 }
 
-@media (max-width: 1024px) {
-	.skills-grid-modern {
-		grid-template-columns: 1fr;
-		gap: 48px;
-		margin-top: 40px;
-	}
-
-	.skill-category-group {
-		grid-column: 1 / -1 !important;
-		text-align: left !important;
-	}
-
-	.category-header,
-	.is-right .category-header {
-		justify-content: flex-start !important;
-	}
-
-	.is-right .skills-sub-grid {
-		justify-content: flex-start !important;
+@media (prefers-reduced-motion: reduce) {
+	.skill-card:hover,
+	.skill-card:focus-visible {
+		transform: none;
 	}
 }
 
 @media (max-width: 768px) {
-	.skills-section {
-		padding: 64px 20px;
+	#skills .section-header-row {
+		padding-inline: 20px;
 	}
 
-	.category-header {
-		display: grid;
-		grid-template-columns: 40px 1fr;
-		gap: 16px;
-		align-items: baseline;
-		padding-bottom: 12px;
+	/* The 4-column tier table needs ~720px, so below 768px it is stacked:
+	   one labelled block per tier, category names injected from data-cat. */
+	.tier-table {
+		display: block;
+		overflow-x: visible;
 	}
 
-	.category-index {
-		font-size: 0.7rem;
-		opacity: 0.5;
+	.tier-row {
+		display: block;
+		min-width: 0;
+		min-height: 0;
+		flex: none;
+		padding: 4px 0 20px;
 	}
 
-	.category-name {
-		font-size: 1.25rem;
-		margin-bottom: 0;
+	/* Compound selector: the header IS a .tier-row, so a plain rule ties on
+	   specificity with the display:block above and loses on source order. */
+	.tier-row.tier-header-row {
+		display: none;
 	}
 
-	.skills-sub-grid {
+	.tier-label {
+		justify-content: flex-start;
+		gap: 14px;
+		padding: 14px 20px;
+		font-family: var(--font-mono);
+		font-size: 1.15rem;
+		letter-spacing: 0.06em;
+	}
+
+	/* No hover on touch, so the meaning is always shown inline */
+	.tier-label::after {
+		position: static;
+		inset: auto;
+		background: none;
+		border: none;
+		padding: 0;
+		font-size: 0.78rem;
+		opacity: 1;
+		transform: none;
+		letter-spacing: 0.02em;
+	}
+
+	.tier-cell {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 16px;
-		justify-content: center;
-		margin-left: 0;
+		justify-content: flex-start;
+		align-content: flex-start;
+		gap: 8px;
+		padding: 14px 20px 0;
+		border-left: none;
+	}
+
+	.tier-cell::before {
+		content: attr(data-cat);
 		width: 100%;
+		font-family: var(--font-mono);
+		font-size: 0.62rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.14em;
+		color: var(--grey);
+	}
+
+	/* Skip the heading for a category that has nothing at this tier */
+	.tier-cell:not(:has(.skill-card))::before {
+		display: none;
 	}
 
 	.skill-card {
-		width: 64px;
-		background: transparent;
-		border: none;
+		width: 88px;
+		height: 80px;
 	}
 
 	.skill-icon {
-		font-size: 2.2rem;
-		opacity: 0.6;
+		font-size: 1.9rem;
 	}
 
+	/* Wrap instead of ellipsis-truncating: 88px cards clipped
+	   "infrastructure" to "infrastruc…". */
 	.skill-name {
-		font-size: 0.55rem;
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+		line-height: 1.35;
+		font-size: 0.62rem;
 	}
 }
 
-@media (max-width: 480px) {
-	.skills-sub-grid {
-		gap: 12px;
-		justify-content: center;
+/* Desktop scroll-snap: one frame tall. The tallest tier row carries the
+   most skill names, so the table needs slightly less padding to fit. */
+@media (min-width: 1024px) {
+	#skills .section-header-row {
+		padding-top: 16px;
+		margin-bottom: 16px;
+	}
+}
+
+@media (min-width: 1024px) and (max-height: 820px) {
+	#skills .section-header-row {
+		padding-top: 12px;
+		margin-bottom: 10px;
+	}
+}
+
+/* Square cells mean the first column must be as wide as the row is tall, so
+   both are derived from the section's one frame height via container units;
+   --card-w sizes each card off that same square cell. */
+@media (min-width: 1024px) {
+	.tier-table {
+		container-type: size;
+		--tier-head: 46px;
 	}
 
+	.tier-row {
+		/* 5px = the 1px borders top and bottom of the four rows. */
+		--tier-mark: calc((100cqh - var(--tier-head) - 5px) / 4);
+		grid-template-columns: var(--tier-mark) repeat(4, 1fr);
+		flex: 1 1 0;
+		min-height: 0;
+	}
+
+	/* Compound selector: .tier-header-row is also a .tier-row, so a plain
+	   .tier-header-row rule would tie with the flex:1 above and lose. */
+	.tier-row.tier-header-row {
+		height: var(--tier-head);
+		flex: 0 0 var(--tier-head);
+	}
+
+	/* .tier-label gets no width: it stretches to fill the square grid area. */
+
+	/* ponytail: assumes at most two card rows per cell. */
 	.skill-card {
-		width: 56px;
+		--card-w: min(116px, calc((100cqw - var(--tier-mark)) / 8 - 18px));
+		/* two card rows + 10px gap + 10px cell padding top and bottom */
+		--card-h: calc((var(--tier-mark) - 30px) / 2);
+		width: var(--card-w);
+		height: var(--card-h);
+	}
+
+	/* Icon budget is what is left after the name and its 6px margin; the
+	   22px floor keeps the full 2.5rem icon on any frame tall enough. */
+	.skill-icon {
+		font-size: clamp(1.5rem, calc(var(--card-h) - 22px), 2.5rem);
+	}
+
+	/* Keyed to the card's width, not its height: the name is the widest and
+	   only ellipsisable thing in it. The 0.6rem floor keeps narrow cells legible. */
+	.skill-name {
+		font-size: clamp(0.6rem, calc(var(--card-w) / 8.4), 0.74rem);
 	}
 }

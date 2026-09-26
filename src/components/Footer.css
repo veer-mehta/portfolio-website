@@ -1,15 +1,19 @@
 .footer {
-  width: 100%;
+  /* Viewport-wide footer: counteract #links-section's 24px padding.
+     width: 100% = parent content box (viewport - 48px).
+     calc(100% + 48px) = viewport width. */
+  width: calc(100% + 48px);
+  margin-left: -24px;
+  background-color: var(--bg-primary);
+  padding: 0 24px;
+  box-sizing: border-box;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
-  background-color: var(--black);
-  padding: 16px 24px;
   position: relative;
   z-index: 1;
 }
 
 .footer-inner {
-  max-width: 1280px;
-  margin: 0 auto;
+  min-height: 64px;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -28,15 +32,17 @@
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 0.05em;
-  line-height: 1;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .footer-tagline {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.5);
+  color: var(--white);
   letter-spacing: 0.02em;
-  line-height: 1;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .footer-right {
@@ -47,14 +53,36 @@
 .footer-copyright {
   font-family: var(--font-mono);
   font-size: 0.78rem;
-  color: rgba(255, 255, 255, 0.35);
+  color: rgba(255, 255, 255, 0.5);
   letter-spacing: 0.03em;
-  line-height: 1;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
+.footer-copyright-name {
+  color: var(--white);
+}
+
+/* Home page: footer is a flex child of #links-section.
+   The negative margin on .footer (above) already pulls it to viewport edges. */
+#links-section .footer {
+  background: none;
+  margin-top: 20px;
+  min-height: 64px;
+}
+
+/* 404 page: footer stands alone, keeps 24px gutter. */
 @media (max-width: 768px) {
   .footer {
-    padding: 16px 20px;
+    width: calc(100% + 40px);
+    margin-left: -20px;
+    padding: 0 20px;
+    min-height: 56px;
+  }
+
+  #links-section .footer {
+    margin-top: 16px;
+    min-height: 56px;
   }
 
   .footer-inner {

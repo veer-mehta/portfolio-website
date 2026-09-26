@@ -3,45 +3,106 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Veer Mehta | Developer & Systems Builder</title>
+
+    <title>Veer Mehta | Developer Portfolio</title>
     <meta
       name="description"
-      content="Veer Mehta — Software developer building games, systems, Linux setups, and web applications. View featured projects, architecture notes, and technical blog."
+      content="Veer Mehta is a software developer in Ahmedabad building games, backend systems, and Linux infrastructure — with the projects and experience to show for it."
     />
-    <meta name="keywords" content="Veer Mehta, Software Engineer, Web Developer, Game Development, Linux, Systems Programming, React, Node.js, Python, PostgreSQL" />
     <meta name="author" content="Veer Mehta" />
-    <meta name="robots" content="index, follow" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="color-scheme" content="dark" />
     <link rel="canonical" href="https://veermehta.dev/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="theme-color" content="#000000" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#0a0e0c" />
 
-    <!-- Open Graph / Facebook -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="dns-prefetch" href="https://fonts.gstatic.com" />
+    <!-- Linked here rather than @import-ed from the CSS: an @import is only
+         discovered after the stylesheet has downloaded and parsed, which
+         serialises the font fetch behind it. Inter was in this list and is
+         not used by any rule. -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700&family=Martian+Mono:wght@400;700&family=Press+Start+2P&display=swap"
+    />
+
+    <!-- Open Graph -->
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Veer Mehta" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:url" content="https://veermehta.dev/" />
-    <meta property="og:title" content="Veer Mehta | Developer & Systems Builder" />
-    <meta property="og:description" content="Software developer building games, systems, Linux setups, and web applications. View featured projects, architecture notes, and technical blog." />
-    <meta property="og:image" content="https://veermehta.dev/assets/vimarena.gif" />
+    <meta property="og:title" content="Veer Mehta | Developer Portfolio" />
+    <meta
+      property="og:description"
+      content="Veer Mehta is a software developer in Ahmedabad building games, backend systems, and Linux infrastructure — with the projects and experience to show for it."
+    />
+    <meta property="og:image" content="https://veermehta.dev/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Vim Arena — a tower defense game played with Vim keybindings" />
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://veermehta.dev/" />
-    <meta name="twitter:title" content="Veer Mehta | Developer & Systems Builder" />
-    <meta name="twitter:description" content="Software developer building games, systems, Linux setups, and web applications. View featured projects, architecture notes, and technical blog." />
-    <meta name="twitter:image" content="https://veermehta.dev/assets/vimarena.gif" />
+    <meta name="twitter:title" content="Veer Mehta | Developer Portfolio" />
+    <meta
+      name="twitter:description"
+      content="Veer Mehta is a software developer in Ahmedabad building games, backend systems, and Linux infrastructure — with the projects and experience to show for it."
+    />
+    <meta name="twitter:image" content="https://veermehta.dev/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Vim Arena — a tower defense game played with Vim keybindings" />
 
-    <!-- Structured Data (Schema.org JSON-LD) -->
+    <!-- Structured data -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Person",
-        "name": "Veer Mehta",
-        "url": "https://veermehta.dev",
-        "jobTitle": "Software Developer",
-        "sameAs": [
-          "https://github.com/veer-mehta",
-          "https://linkedin.com/in/viirmehta"
-        ],
-        "knowsAbout": ["Web Development", "Game Development", "Linux", "Systems Architecture", "React", "Node.js", "Python"]
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://veermehta.dev/#person",
+            "name": "Veer Mehta",
+            "url": "https://veermehta.dev/",
+            "email": "mailto:hello@veermehta.dev",
+            "jobTitle": "Software Developer",
+            "description": "Software developer in Ahmedabad working on games, backend systems, Linux infrastructure, and web applications.",
+            "homeLocation": { "@type": "Place", "name": "Ahmedabad, India" },
+            "sameAs": [
+              "https://github.com/veer-mehta",
+              "https://linkedin.com/in/viirmehta"
+            ],
+            "knowsAbout": [
+              "Web Development",
+              "Game Development",
+              "Linux",
+              "Systems Architecture",
+              "React",
+              "Node.js",
+              "Python",
+              "PostgreSQL",
+              "Docker"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://veermehta.dev/#website",
+            "url": "https://veermehta.dev/",
+            "name": "Veer Mehta",
+            "description": "Portfolio of Veer Mehta: projects, experience, and skills.",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://veermehta.dev/#person" }
+          },
+          {
+            "@type": "ProfilePage",
+            "@id": "https://veermehta.dev/#profile",
+            "url": "https://veermehta.dev/",
+            "about": { "@id": "https://veermehta.dev/#person" },
+            "isPartOf": { "@id": "https://veermehta.dev/#website" }
+          }
+        ]
       }
     </script>
   </head>

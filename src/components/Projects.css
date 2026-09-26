@@ -1,13 +1,42 @@
 .projects-modern-view {
-    background: transparent;
-    padding: 32px 24px 40px;
+    padding: 0;
     position: relative;
+
+    /* One background fade serves every layer. It has to finish inside the
+       slide window, which is only ~250px of scroll, so the previous fade is
+       always done before the next one starts. Keep in step with
+       BG_FADE_MS in Projects.jsx. */
+    --project-bg-fade: 0.5s;
+    --project-bg-fade-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.projects-modern-view .section-header-row {
+/* One frame pinned while vertical scroll drives the horizontal track */
+#projects {
+    display: block;
+    max-width: none;
+    padding: 0;
+    min-height: calc(var(--project-count, 4) * var(--frame));
+}
+
+.projects-pin {
+    position: sticky;
+    /* Clears the sticky navbar, which is in flow above this section. */
+    top: var(--nav-height);
+    height: var(--frame);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#projects .section-header-row {
+    margin-inline: 0;
     margin-bottom: 20px;
+    padding-inline: 24px;
 }
 
+/* At most one of these is at full opacity. They are viewport-fixed, and a
+   project with no shader of its own shows neither — the layer fades out to
+   the page background, which is the site's black. */
 .project-balatro-fixed-bg,
 .project-vimarena-fixed-bg {
     position: fixed;
@@ -19,7 +48,12 @@
     background-color: transparent;
     opacity: 0;
     visibility: hidden;
-    transition: opacity 1.4s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 1.4s ease;
+    /* visibility is discrete, so riding it on the same clock as opacity
+       left the layer compositing for the whole fade. Flip it on instantly
+       when showing, and only once opacity has reached 0 when hiding. */
+    transition:
+        opacity var(--project-bg-fade) var(--project-bg-fade-ease),
+        visibility 0s linear var(--project-bg-fade);
     overflow: hidden;
 }
 
@@ -27,29 +61,40 @@
 .project-vimarena-fixed-bg.is-visible {
     opacity: 1;
     visibility: visible;
+    transition:
+        opacity var(--project-bg-fade) var(--project-bg-fade-ease),
+        visibility 0s linear 0s;
 }
 
 .projects-interactive-list {
     display: flex;
-    flex-direction: column;
-    margin-top: 0;
+    flex-direction: row;
+    flex: 1;
+    min-height: 0;
     position: relative;
     z-index: 1;
+}
+
+/* Promoting the track makes a raster layer four viewports wide, which is a
+   lot of texture to hold resident between scrolls. Ask for it only while
+   the track is moving. */
+.projects-modern-view.is-scrolling .projects-interactive-list {
+    will-change: transform;
 }
 
 .project-entry {
     position: relative;
-    background: transparent;
-    min-height: 100vh;
+    flex: 0 0 100%;
+    height: 100%;
+    min-height: 0;
+    /* hidden, not auto — the entry scrolling on its own eats the wheel the
+       track needs. #projects.is-unpinned .project-entry restores the flow. */
+    overflow: hidden;
+    padding: 0 24px 24px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     z-index: 1;
-}
-
-.project-entry:first-child {
-    min-height: calc(100vh - 120px);
-    padding-top: 0;
 }
 
 .project-entry-main,
@@ -70,9 +115,10 @@
 .entry-index {
     font-family: var(--font-mono);
     font-size: 0.9rem;
-    color: var(--grey);
+    color: #b5b5b5;
     font-weight: 700;
     padding-top: 12px;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
 }
 
 .entry-info {
@@ -94,20 +140,16 @@
     color: var(--white);
     line-height: 1.1;
     margin: 0;
-    letter-spacing: 0;
 }
 
 .entry-category {
     font-family: var(--font-mono);
     font-size: 0.78rem;
     font-weight: 700;
-    color: var(--grey);
+    color: #b5b5b5;
     text-transform: uppercase;
     letter-spacing: 0.25em;
-}
-
-.project-expanded-area {
-    display: block;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
 }
 
 .expanded-inner {
@@ -124,6 +166,13 @@
     overflow: hidden;
     background: #050505;
     border: 1px solid var(--border-color);
+}
+
+/* A pinned entry cannot scroll, so its tallest element has to be bounded or
+   a short viewport clips it. The image is object-fit: contain, so it just
+   letterboxes into whatever height is left. */
+#projects:not(.is-unpinned) .expanded-visual {
+    max-height: min(48vh, 520px);
 }
 
 .expanded-image {
@@ -143,47 +192,20 @@
 .full-description {
     font-family: var(--font-mono);
     font-size: 0.95rem;
-    color: #a0a0a0;
+    color: #c2c2c2;
     line-height: 1.75;
     margin: 0;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
 }
 
-.expanded-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.tech-pill {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.45);
-    background: none;
-    padding: 0;
-    border: none;
-    text-transform: lowercase;
-    transition: color 0.25s ease;
-    display: inline-flex;
-    align-items: center;
-    cursor: default;
-    letter-spacing: 0.02em;
-    position: relative;
-}
-
-.tech-pill::after {
-    content: "·";
-    margin-left: 10px;
-    color: rgba(255, 255, 255, 0.15);
-    font-weight: 400;
-}
-
-.tech-pill:last-child::after {
-    content: none;
-}
-
-.tech-pill:hover {
-    color: var(--accent);
+/* Opaque, not a 45% wash: a wash lands wherever the shader behind it happens
+   to be, this holds one colour over any background. */
+.tech-inline {
+    background: #672d2a;
+    padding: 0 3px;
+    border-radius: 2px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
 }
 
 .expanded-links {
@@ -207,17 +229,127 @@
     text-decoration-color: var(--accent);
 }
 
+/* ── Progress ────────────────────────────────────────────────────────────
+   The pin is four viewport-heights long, so this is both the read-out and
+   the pointer/keyboard path through the track. */
+.projects-progress {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 24px 16px;
+    font-family: var(--font-mono);
+}
+
+.projects-progress-dots {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    list-style: none;
+}
+
+.projects-progress-dot {
+    display: block;
+    /* The dot is 8px but the hit area is 24px — a tap target this small
+       would otherwise fail the minimum comfortably. */
+    width: 24px;
+    height: 24px;
+    padding: 8px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.projects-progress-dot::before {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.25);
+    transition: background 0.25s ease, transform 0.25s ease;
+}
+
+.projects-progress-dot:hover::before {
+    background: rgb(255 255 255 / 0.55);
+}
+
+.projects-progress-dot.is-current::before {
+    background: var(--accent);
+    transform: scale(1.4);
+}
+
+.projects-progress-dot:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+    border-radius: 3px;
+}
+
+/* Snap targets. Zero-size and inert — they exist only to give the scroll
+   container something to align to at each project's resting offset, which
+   is what turns "somewhere near project 2" into "project 2, centred".
+   --snap-at is the offset in frames, set per marker in Projects.jsx. */
+.projects-snap {
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    top: calc(var(--snap-at, 0) * var(--frame, 100dvh));
+    pointer-events: none;
+    /* Not visibility:hidden — a hidden box is not reliably treated as a
+       snap target. 1px with no paint is invisible enough. */
+    scroll-snap-align: start;
+}
+
+/* ── Un-pinned ───────────────────────────────────────────────────────────
+   Touch and prefers-reduced-motion both stack the projects vertically
+   instead. Class-driven so the two conditions share one definition. */
+#projects.is-unpinned {
+    min-height: auto;
+    height: auto;
+}
+
+#projects.is-unpinned .projects-pin {
+    position: static;
+    height: auto;
+    overflow: visible;
+    padding-top: 20px;
+}
+
+#projects.is-unpinned .projects-interactive-list {
+    flex-direction: column;
+    min-height: 0;
+    /* The pin's transform is cleared on teardown, but be explicit: an
+       un-pinned track must never be offset. */
+    transform: none;
+}
+
+#projects.is-unpinned .project-entry {
+    flex: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    justify-content: flex-start;
+    padding-bottom: 56px;
+}
+
 @media (max-width: 768px) {
-    .projects-modern-view {
-        padding: 80px 20px 40px;
+    #projects .section-header-row {
+        padding-inline: 20px;
     }
 
-    .projects-interactive-list {
-        margin-top: 40px;
+    .project-entry {
+        padding: 0 20px 56px;
+    }
+
+    .project-balatro-fixed-bg,
+    .project-vimarena-fixed-bg {
+        display: none;
     }
 
     .project-entry-main {
-        grid-template-columns: 40px 1fr;
+        grid-template-columns: 40px minmax(0, 1fr);
         gap: 16px;
         padding: 32px 0 16px;
     }
@@ -234,7 +366,7 @@
     }
 
     .entry-title {
-        font-size: 2.8rem;
+        font-size: 2.2rem;
     }
 
     .entry-category {
@@ -243,143 +375,54 @@
     }
 
     .expanded-inner {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 24px;
-        padding: 16px 0 40px 0;
-        text-align: center;
+        padding: 8px 0 0;
+        text-align: left;
     }
 
     .expanded-visual {
-        margin: 0 auto;
+        margin: 0;
         width: 100%;
+        aspect-ratio: 16/10;
     }
 
     .expanded-details {
         gap: 20px;
-        align-items: center;
-        text-align: center;
+        align-items: flex-start;
+        text-align: left;
     }
-
-    .expanded-tags {
-        justify-content: center;
-    }
-
 
     .full-description {
-        font-size: 1rem;
-        text-align: center;
-        margin: 0 auto;
+        /* 1rem against an 18px root is 18px, which ran the blurb to nine
+           lines on a phone. */
+        font-size: 0.86rem;
+        line-height: 1.65;
+        text-align: left;
+        margin: 0;
     }
 
     .expanded-links {
-        justify-content: center;
-        flex-direction: row;
+        justify-content: flex-start;
         flex-wrap: wrap;
-        gap: 24px;
+        gap: 20px;
     }
 
     .expanded-link {
         width: fit-content;
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
     }
 }
 
 @media (max-width: 480px) {
-    .expanded-inner {
-        padding: 12px 0 32px 0;
-    }
-
     .entry-title {
-        font-size: 2.2rem;
+        font-size: 1.9rem;
         word-break: break-word;
     }
 
     .expanded-details {
         gap: 16px;
-    }
-
-    .expanded-tags {
-        gap: 8px;
-    }
-
-    .view-all-main {
-        grid-template-columns: 32px 1fr auto;
-        gap: 12px;
-    }
-
-    .view-all-title {
-        font-size: 1.5rem;
-    }
-}
-
-.projects-view-all {
-    margin-top: 40px;
-}
-
-.view-all-entry {
-    display: block;
-    text-decoration: none;
-    padding: 32px 0;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.view-all-main {
-    display: grid;
-    grid-template-columns: 64px 1fr 140px;
-    gap: 24px;
-    align-items: center;
-}
-
-.view-all-index {
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    color: var(--grey);
-    font-weight: 700;
-    letter-spacing: 0.1em;
-}
-
-.view-all-title {
-    font-family: var(--font-serif);
-    font-size: clamp(1.8rem, 5vw, 3.2rem);
-    font-weight: 700;
-    color: var(--white);
-    margin: 0;
-    line-height: 1;
-    letter-spacing: 0;
-    text-transform: lowercase;
-    transition: all 0.4s ease;
-}
-
-.view-all-arrow {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 12px;
-    color: var(--secondary);
-}
-
-
-.arrow-icon {
-    font-size: 1.4rem;
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.view-all-entry:hover .view-all-title {
-    color: var(--secondary);
-    transform: translateX(8px);
-}
-
-.view-all-entry:hover .arrow-icon {
-    transform: translateX(10px);
-}
-
-@media (max-width: 1024px) {
-    .view-all-main {
-        grid-template-columns: 40px 1fr auto;
-        gap: 16px;
-    }
-
-    .view-all-index {
-        display: block;
-        font-size: 0.65rem;
     }
 }

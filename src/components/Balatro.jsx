@@ -107,22 +107,26 @@ void main() {
 `;
 
 export default function Balatro({
-  spinRotation = -2.0,
-  spinSpeed = 7.0,
-  offset = [0.0, 0.0],
-  color1 = '#0b3b19',
-  color2 = '#1e293b',
-  color3 = '#000000',
-  contrast = 3.5,
-  lighting = 0.4,
-  spinAmount = 0.25,
-  pixelFilter = 745.0,
-  spinEase = 1.0,
-  isRotate = false,
-  mouseInteraction = true
+  // Defaults mirror the call site in Projects.jsx: the #projects accent, a
+  // deep blue at comparable luminance, and the page black as the floor.
+  color1 = '#d9534f',
+  color2 = '#1B4A73',
+  color3 = '#0a0e0c',
+  active = true,
+  fadeMs = 500
 }) {
   const containerRef = useRef(null);
+  const engineRef = useRef(null);
+  const activeRef = useRef(active);
+  const fadeRef = useRef(fadeMs);
+  useEffect(() => { activeRef.current = active; }, [active]);
+  useEffect(() => { fadeRef.current = fadeMs; }, [fadeMs]);
 
+  // Builds the WebGL side once, then hands back nothing but a way to run and
+  // park it. React only ever sets the switch; the loop and the global
+  // listeners live and die with it. The colors are in the deps because the
+  // fragment shader uniforms are set from them at init; if they change we
+  // tear down and rebuild.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -144,8 +148,6 @@ export default function Balatro({
         program.uniforms.iResolution.value = [gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height];
       }
     }
-    window.addEventListener('resize', resize);
-    resize();
 
     const geometry = new Triangle(gl);
     program = new Program(gl, {
@@ -156,43 +158,95 @@ export default function Balatro({
         iResolution: {
           value: [gl.canvas.width, gl.canvas.height, gl.canvas.width / gl.canvas.height]
         },
-        uSpinRotation: { value: spinRotation },
-        uSpinSpeed: { value: spinSpeed },
-        uOffset: { value: offset },
+        uSpinRotation: { value: -2.0 },
+        uSpinSpeed: { value: 7.0 },
+        uOffset: { value: [0.0, 0.0] },
         uColor1: { value: hexToVec4(color1) },
         uColor2: { value: hexToVec4(color2) },
         uColor3: { value: hexToVec4(color3) },
-        uContrast: { value: contrast },
-        uLighting: { value: lighting },
-        uSpinAmount: { value: spinAmount },
-        uPixelFilter: { value: pixelFilter },
-        uSpinEase: { value: spinEase },
-        uIsRotate: { value: isRotate },
+        uContrast: { value: 3.5 },
+        uLighting: { value: 0.4 },
+        uSpinAmount: { value: 0.25 },
+        uPixelFilter: { value: 745.0 },
+        uSpinEase: { value: 1.0 },
+        uIsRotate: { value: false },
         uMouse: { value: [0.5, 0.5] }
       }
     });
 
     const mesh = new Mesh(gl, { geometry, program });
-    let animationFrameId;
 
-    function update(time) {
-      animationFrameId = requestAnimationFrame(update);
-      program.uniforms.iTime.value = time * 0.001;
+    let animationFrameId = 0;
+    let releaseId = 0;
+    let last = 0;
+    let elapsed = 0;
+    let running = false;
+
+    function drawFrame(time) {
+      // The clock only moves while we are drawing. An idle background is
+      // parked where it stopped, so re-entry resumes the same pattern
+      // rather than teleporting it forward.
+      if (last) elapsed += Math.min(time - last, 100) / 1000;
+      last = time;
+      program.uniforms.iTime.value = elapsed;
       renderer.render({ scene: mesh });
     }
-    animationFrameId = requestAnimationFrame(update);
-    container.appendChild(gl.canvas);
+
+    function frame(time) {
+      animationFrameId = requestAnimationFrame(frame);
+      drawFrame(time);
+    }
+
+    function start() {
+      if (animationFrameId) return;
+      // No delta to bank across the gap we just sat out.
+      last = 0;
+      // One frame up front, so a background fading up already has real
+      // pixels underneath it instead of a blank canvas.
+      drawFrame(performance.now());
+      animationFrameId = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      if (!animationFrameId) return;
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = 0;
+      last = 0;
+    }
 
     function handleMouseMove(e) {
-      if (!mouseInteraction) return;
       const x = e.clientX / window.innerWidth;
       const y = 1.0 - (e.clientY / window.innerHeight);
       program.uniforms.uMouse.value = [x, y];
     }
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+
+    function setRunning(next) {
+      if (next === running) return;
+      running = next;
+      clearTimeout(releaseId);
+      releaseId = 0;
+      if (next) {
+        resize();
+        window.addEventListener('resize', resize);
+        window.addEventListener('mousemove', handleMouseMove, { passive: true });
+        start();
+      } else {
+        window.removeEventListener('resize', resize);
+        window.removeEventListener('mousemove', handleMouseMove);
+        // Still fading out, still on screen. Keep drawing until the fade is
+        // over so it dissolves away rather than freezing mid-frame.
+        releaseId = setTimeout(stop, fadeRef.current);
+      }
+    }
+
+    engineRef.current = setRunning;
+    container.appendChild(gl.canvas);
+    setRunning(activeRef.current);
 
     return () => {
-      cancelAnimationFrame(animationFrameId);
+      clearTimeout(releaseId);
+      stop();
+      engineRef.current = null;
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
       if (gl.canvas && gl.canvas.parentNode === container) {
@@ -200,7 +254,13 @@ export default function Balatro({
       }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, []);
+  }, [color1, color2, color3]);
+
+  // The prop is the switch, nothing more: it says whether this background is
+  // the one on screen, and the engine handles the rest of the timing.
+  useEffect(() => {
+    if (engineRef.current) engineRef.current(active);
+  }, [active]);
 
   return <div ref={containerRef} className="balatro-container" />;
 }

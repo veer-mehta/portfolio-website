@@ -1,77 +1,66 @@
-import { 
-	SiPython, SiJavascript, SiTypescript, SiCplusplus, SiLua, SiReact, 
+import {
+	SiPython, SiJavascript, SiTypescript, SiCplusplus, SiLua, SiReact,
 	SiSolidity, SiLinux, SiGit, SiSelenium,
 	SiDocker, SiFirebase, SiDjango, SiFlask, SiMongodb, SiApachespark,
 	SiUnity, SiGodotengine, SiEthereum, SiGithub, SiPostman,
-	SiPostgresql, SiN8N, SiFastapi
+	SiPostgresql, SiN8N, SiFastapi, SiFrappe, SiExpress,
+	SiBlender, SiP5Dotjs
 } from 'react-icons/si';
 import { FaMeteor } from 'react-icons/fa';
 import './Skills.css';
-
-const SiFrappe = (props) => (
-	<svg 
-		viewBox="0 0 10 15" 
-		fill="currentColor" 
-		style={{ height: '1em', width: 'auto', display: 'inline-block' }}
-		{...props}
-	>
-		<path d="M0 0V2.46377H3.02086H8.83664H9.46424V0H0Z" />
-		<path d="M0 6.28906V14.0116H3.02086V8.75697H8.83663V6.28906H3.02086H0Z" />
-	</svg>
-);
 
 const SKILL_GROUPS = [
 	{
 		category: 'Languages',
 		skills: [
-			{ name: 'Python', icon: <SiPython /> },
-			{ name: 'JavaScript', icon: <SiJavascript /> },
-			{ name: 'TypeScript', icon: <SiTypescript /> },
-			{ name: 'C++', icon: <SiCplusplus /> },
-			{ name: 'Lua', icon: <SiLua /> },
-			{ name: 'Solidity', icon: <SiSolidity /> },
-			{ name: 'PostgreSQL', icon: <SiPostgresql /> },
+			{ name: 'Python', icon: <SiPython />, tier: 'S' },
+			{ name: 'JavaScript', icon: <SiJavascript />, tier: 'A' },
+			{ name: 'TypeScript', icon: <SiTypescript />, tier: 'B' },
+			{ name: 'C++', icon: <SiCplusplus />, tier: 'S' },
+			{ name: 'Lua', icon: <SiLua />, tier: 'C' },
+			{ name: 'Solidity', icon: <SiSolidity />, tier: 'C' },
+			{ name: 'PostgreSQL', icon: <SiPostgresql />, tier: 'A' },
 		],
 	},
 	{
 		category: 'dev frameworks',
-		isRightAligned: true,
 		skills: [
-			{ name: 'React', icon: <SiReact /> },
-			{ name: 'Django', icon: <SiDjango /> },
-			{ name: 'Flask', icon: <SiFlask /> },
-			{ name: 'FastAPI', icon: <SiFastapi /> },
-			{ name: 'Frappe', icon: <SiFrappe /> },
-			{ name: 'MongoDB', icon: <SiMongodb /> },
-			{ name: 'Firebase', icon: <SiFirebase /> },
+			{ name: 'React', icon: <SiReact />, tier: 'S' },
+			{ name: 'Django', icon: <SiDjango />, tier: 'A' },
+			{ name: 'Flask', icon: <SiFlask />, tier: 'A' },
+			{ name: 'FastAPI', icon: <SiFastapi />, tier: 'S' },
+			{ name: 'Frappe', icon: <SiFrappe />, tier: 'C' },
+			{ name: 'MongoDB', icon: <SiMongodb />, tier: 'B' },
+			{ name: 'Firebase', icon: <SiFirebase />, tier: 'C' },
+			{ name: 'Express.js', icon: <SiExpress />, tier: 'B' },
 		],
 	},
 	{
-		category: 'Game Engines',
-		isCompact: true,
+		category: 'Creative Tools',
 		skills: [
-			{ name: 'Phaser.js', icon: <FaMeteor /> },
-			{ name: 'Unity', icon: <SiUnity /> },
-			{ name: 'Godot', icon: <SiGodotengine /> },
+			{ name: 'Phaser.js', icon: <FaMeteor />, tier: 'S' },
+			{ name: 'Blender', icon: <SiBlender />, tier: 'B' },
+			{ name: 'p5.js', icon: <SiP5Dotjs />, tier: 'C' },
+			{ name: 'Unity', icon: <SiUnity />, tier: 'S' },
+			{ name: 'Godot', icon: <SiGodotengine />, tier: 'A' },
 		],
 	},
 	{
 		category: 'Misc',
-		isExpanded: true,
-		isRightAligned: true,
 		skills: [
-			{ name: 'Linux', icon: <SiLinux /> },
-			{ name: 'Git', icon: <SiGit /> },
-			{ name: 'GitHub', icon: <SiGithub /> },
-			{ name: 'Postman', icon: <SiPostman /> },
-			{ name: 'Docker', icon: <SiDocker /> },
-			{ name: 'Ethers.js', icon: <SiEthereum /> },
-			{ name: 'PySpark', icon: <SiApachespark /> },
-			{ name: 'Selenium', icon: <SiSelenium /> },
-			{ name: 'n8n', icon: <SiN8N /> },
+			{ name: 'Linux', icon: <SiLinux />, tier: 'S' },
+			{ name: 'Git', icon: <SiGit />, tier: 'A' },
+			{ name: 'Postman', icon: <SiPostman />, tier: 'A' },
+			{ name: 'Docker', icon: <SiDocker />, tier: 'S' },
+			{ name: 'Ethers.js', icon: <SiEthereum />, tier: 'C' },
+			{ name: 'PySpark', icon: <SiApachespark />, tier: 'C' },
+			{ name: 'Selenium', icon: <SiSelenium />, tier: 'B' },
+			{ name: 'n8n', icon: <SiN8N />, tier: 'A' },
 		],
 	},
 ];
+
+const TIERS = ['S', 'A', 'B', 'C'];
 
 export default function Skills() {
 	return (
@@ -83,30 +72,36 @@ export default function Skills() {
 				</div>
 			</div>
 
-			<div className="skills-grid-modern">
-				{SKILL_GROUPS.map((group, idx) => (
-					<div 
-						key={idx} 
-						className={`skill-category-group ${group.isExpanded ? 'is-expanded' : ''} ${group.isCompact ? 'is-compact' : ''} ${group.isRightAligned ? 'is-right' : ''}`}
-					>
-						<div className="category-header">
-							<span className="category-index">{String(idx + 1).padStart(2, '0')}</span>
-							<h3 className="category-name">{group.category}</h3>
+			<div className="tier-table">
+				<div className="tier-row tier-header-row">
+					<span className="tier-corner">Proficiency</span>
+					{SKILL_GROUPS.map((group) => (
+						<div key={group.category} className="tier-col-header">
+							{group.category}
 						</div>
-						
-						<div className="skills-sub-grid">
-							{group.skills.map((skill) => (
-								<div 
-									key={skill.name} 
-									className="skill-card"
-								>
-									<div className="skill-card-inner">
-										<span className="skill-icon">{skill.icon}</span>
-										<span className="skill-name">{skill.name}</span>
-									</div>
-								</div>
-							))}
-						</div>
+					))}
+				</div>
+
+				{TIERS.map((tier) => (
+					<div key={tier} className={`tier-row tier-${tier.toLowerCase()}`}>
+						<span className="tier-label" aria-label={`Tier ${tier}`}>{tier}</span>
+						{SKILL_GROUPS.map((group) => (
+							<div key={group.category} className="tier-cell" data-cat={group.category}>
+								{group.skills
+									.filter((s) => s.tier === tier)
+									.map((skill) => (
+										<div
+											key={skill.name}
+											className="skill-card"
+											tabIndex={0}
+											aria-label={`${skill.name}, ${group.category}, tier ${tier}`}
+										>
+											<span className="skill-icon">{skill.icon}</span>
+											<span className="skill-name">{skill.name}</span>
+										</div>
+									))}
+							</div>
+						))}
 					</div>
 				))}
 			</div>

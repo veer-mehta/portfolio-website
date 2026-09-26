@@ -9,7 +9,9 @@ export default function Footer() {
 					<span className="footer-tagline">self-hosted on my home server</span>
 				</div>
 				<div className="footer-right">
-					<span className="footer-copyright">© {new Date().getFullYear()} Veer Mehta</span>
+					<span className="footer-copyright">
+						<span>© {new Date().getFullYear()}</span> <span className="footer-copyright-name">Veer Mehta</span>
+					</span>
 				</div>
 			</div>
 		</footer>

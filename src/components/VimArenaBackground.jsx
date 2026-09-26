@@ -6,14 +6,14 @@ const WORDS = [
 	'await', 'promise', 'error', 'debug', 'stack', 'loop', 'while', 'break',
 	'switch', 'default', 'filter', 'reduce', 'map', 'find', 'sort', 'slice',
 	'parse', 'format', 'render', 'update', 'delete', 'insert', 'search',
-	'replace', 'buffer', 'cursor', 'motion', 'normal', 'visual', 'insert',
+	'replace', 'buffer', 'cursor', 'motion', 'normal', 'visual',
 	'yank', 'paste', 'macro', 'register', 'pattern', 'regex', 'match',
 	'token', 'syntax', 'scope', 'block', 'inline', 'offset', 'index',
 	'value', 'target', 'source', 'result', 'output', 'input', 'config',
 	'system', 'engine', 'plugin', 'module', 'widget', 'signal', 'event',
 	'queue', 'cache', 'flush', 'drain', 'spawn', 'merge', 'diff', 'patch',
-	'clone', 'proxy', 'guard', 'route', 'state', 'store', 'action', 'slice',
-	'arena', 'tower', 'enemy', 'spawn', 'range', 'damage', 'combat', 'kill',
+	'clone', 'proxy', 'guard', 'route', 'state', 'store', 'action',
+	'arena', 'tower', 'enemy', 'range', 'damage', 'combat', 'kill',
 ];
 
 const ENEMY_CHARS = ['/', '#', '@', '!', '*'];
@@ -25,9 +25,16 @@ function pick(arr) {
 	return arr[Math.floor(Math.random() * arr.length)];
 }
 
-export default function VimArenaBackground() {
+export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 	const canvasRef = useRef(null);
+	const engineRef = useRef(null);
+	const activeRef = useRef(active);
+	const fadeRef = useRef(fadeMs);
+	useEffect(() => { activeRef.current = active; }, [active]);
+	useEffect(() => { fadeRef.current = fadeMs; }, [fadeMs]);
 
+	// Builds the canvas side once, then hands back nothing but a way to run
+	// and park it. React only ever sets the switch.
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
@@ -35,51 +42,68 @@ export default function VimArenaBackground() {
 
 		let width = 0;
 		let height = 0;
-		let charWidth = 24;
+		let charWidth;
 		let textLines = [];
 		let enemies = [];
 		let spawnTimer = 0;
-		let lastTime = performance.now();
-		let animId;
+		let lastTime = 0;
+		let animId = 0;
+		let releaseId = 0;
+		let running = false;
+		let disposed = false;
+		// Viewport the cached text was built for.
+		let linesW = 0;
+		let linesH = 0;
 
 		const generateLines = () => {
 			if (width === 0 || height === 0) return;
 			ctx.font = `${FONT_SIZE}px ${FONT_FAMILY}`;
-			const metrics = ctx.measureText('M');
-			charWidth = metrics.width || 24;
+			charWidth = ctx.measureText('M').width || 24;
 
+			const charsPerLine = Math.ceil((width + 300) / charWidth);
 			const visibleRows = Math.ceil(height / ROW_HEIGHT) + 4;
 			const lines = [];
 
 			for (let r = 0; r < visibleRows; r++) {
-				const lineWords = [];
-				let currentWidth = 0;
-				while (currentWidth < width + 300) {
-					const word = pick(WORDS);
-					lineWords.push(word);
-					const testString = lineWords.join(' ');
-					currentWidth = ctx.measureText(testString).width;
-				}
-				lines.push(lineWords.join(' '));
+				let line = pick(WORDS);
+				while (line.length < charsPerLine) line += ' ' + pick(WORDS);
+				lines.push(line);
 			}
+
 			textLines = lines;
+			linesW = width;
+			linesH = height;
 		};
 
-		const resize = () => {
+		// Resizing the canvas is cheap; rebuilding the text is not. They are
+		// separated so activation can do the first without paying for the
+		// second.
+		const syncSize = () => {
 			width = window.innerWidth;
 			height = window.innerHeight;
 			canvas.width = width;
 			canvas.height = height;
+		};
 
-			generateLines();
+		const ensureLines = (force = false) => {
+			if (force || textLines.length === 0 || width !== linesW || height !== linesH) {
+				generateLines();
+			}
+		};
+
+		const resize = () => {
+			syncSize();
+			ensureLines();
 		};
 
 		resize();
-		window.addEventListener('resize', resize);
 
 		if (document.fonts) {
 			document.fonts.ready.then(() => {
-				resize();
+				// The real font changes charWidth, so this one has to rebuild.
+				if (disposed) return;
+				syncSize();
+				ensureLines(true);
 			});
 		}
 
@@ -128,23 +152,24 @@ export default function VimArenaBackground() {
 			});
 		};
 
-		const render = (time) => {
-			const delta = Math.min(time - lastTime, 100);
+		const step = (time) => {
+			// The clock only moves while we are drawing. An idle background
+			// is parked where it stopped, and the first frame back carries no
+			// delta, so resuming never lurches the enemies forward.
+			const delta = lastTime ? Math.min(time - lastTime, 100) : 0;
 			lastTime = time;
+
 			const dt = delta / 1000;
 
-			// Update enemy spawn
 			spawnTimer -= delta;
 			if (spawnTimer <= 0) {
 				spawnTimer = 700 + Math.random() * 900;
 				spawnEnemy();
 			}
 
-			// Clear background
 			ctx.fillStyle = '#050505';
 			ctx.fillRect(0, 0, width, height);
 
-			// Draw background editor code text matching vim-arena 24px layout
 			ctx.font = `${FONT_SIZE}px ${FONT_FAMILY}`;
 			ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
 			ctx.textBaseline = 'top';
@@ -209,17 +234,66 @@ export default function VimArenaBackground() {
 					ctx.fillText(e.label, e.bodyX, labelY);
 				}
 			}
-
-			animId = requestAnimationFrame(render);
 		};
 
-		animId = requestAnimationFrame(render);
+		const loop = (time) => {
+			animId = requestAnimationFrame(loop);
+			step(time);
+		};
+
+		const start = () => {
+			if (animId) return;
+			lastTime = 0;
+			// One frame up front, so a background fading up already has real
+			// pixels underneath it instead of a blank canvas.
+			step(performance.now());
+			animId = requestAnimationFrame(loop);
+		};
+
+		const stop = () => {
+			if (!animId) return;
+			cancelAnimationFrame(animId);
+			animId = 0;
+			lastTime = 0;
+		};
+
+		const setRunning = (next) => {
+			if (next === running) return;
+			running = next;
+			clearTimeout(releaseId);
+			releaseId = 0;
+			if (next) {
+				// Sizing only. The text is already built; rebuilding it here
+				// is what used to stall the handover into this background.
+				syncSize();
+				ensureLines();
+				window.addEventListener('resize', resize);
+				start();
+			} else {
+				window.removeEventListener('resize', resize);
+				// Still fading out, still on screen. Keep drawing until the
+				// fade is over so it dissolves instead of freezing.
+				releaseId = setTimeout(stop, fadeRef.current);
+			}
+		};
+
+		engineRef.current = setRunning;
+		setRunning(activeRef.current);
 
 		return () => {
-			cancelAnimationFrame(animId);
+			disposed = true;
+			clearTimeout(releaseId);
+			stop();
+			engineRef.current = null;
 			window.removeEventListener('resize', resize);
 		};
 	}, []);
+
+	// The prop is the switch, nothing more: it says whether this background
+	// is the one on screen, and the engine handles the rest of the timing.
+	useEffect(() => {
+		if (engineRef.current) engineRef.current(active);
+	}, [active]);
 
 	return (
 		<canvas

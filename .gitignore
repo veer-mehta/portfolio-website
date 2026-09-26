@@ -49,6 +49,7 @@ lerna-debug.log*
 .cursor/
 .agents/
 .gemini/
+.remember/
 
 # Operating System Files
 .DS_Store

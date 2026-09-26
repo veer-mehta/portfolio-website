@@ -1,6 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap");
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,700;1,9..144,700&family=Martian+Mono:wght@400;700&display=swap');
-
 :root {
 	--white: #ffffff;
 	--grey: #8a8a8a;
@@ -8,26 +5,42 @@
 	--black: #000000;
 	--green: #22c55e;
 
-	--white-rgb: 255 255 255;
-	--dark-grey-rgb: 16 16 16;
 	--black-rgb: 0 0 0;
-	--green-rgb: 34 197 94;
-
-	--bg-primary: var(--black);
-	--bg-dark-green: #041c0a;
+	--bg-primary: #0a0e0c;
+	--bg-primary-rgb: 10, 14, 12;
 	--border-color: var(--dark-grey);
 
+	--text: #c9d1cd;
 	--accent: var(--green);
-	--secondary: var(--green);
 	--muted: #a3a3a3;
 
-	--nav-height: 56px;
+	/* The navbar is height-locked to this token and is sticky/in-flow, so
+	   the JS that reads offsetHeight and the CSS that derives --frame from
+	   it can never disagree. Changing the bar's look means changing this. */
+	--nav-height: 67px;
+	/* One screen minus the fixed nav — one "frame". The Projects section is
+	   one frame per project and its snap markers are placed in multiples of
+	   it, so it is defined globally rather than only inside the desktop
+	   media query where the snapping itself lives. */
+	--frame: calc(100dvh - var(--nav-height));
 	--section-padding-top: 28px;
 	--font-serif: Fraunces, Newsreader, serif;
 	--font-mono: 'Martian Mono', monospace;
-	--font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
 
-	--pixel-border: 1px solid var(--border-color);
+/* Sections recolour their own --accent; root green stays for the hero,
+   skills, navbar and anything outside a section. */
+#experience {
+	--accent: #5ec8ff;
+}
+
+#projects {
+	--accent: #d9534f;
+}
+
+#links-section,
+.footer {
+	--accent: #ffb454;
 }
 
 *,
@@ -40,7 +53,8 @@
 
 html {
 	scroll-behavior: smooth;
-	font-size: 16px;
+	font-size: 18px;
+	scroll-padding-top: var(--nav-height);
 	scrollbar-width: thin;
 	scrollbar-color: var(--grey) var(--bg-primary);
 }
@@ -48,9 +62,10 @@ html {
 body {
 	font-family: var(--font-mono);
 	background-color: var(--bg-primary);
-	color: var(--white);
+	color: var(--text);
 	line-height: 1.8;
-	overflow-x: hidden;
+	/* clip, not hidden — hidden makes body a scroll container and kills the sticky navbar */
+	overflow-x: clip;
 }
 
 a {
@@ -61,7 +76,7 @@ a {
 
 a:hover {
 	color: var(--white);
-	text-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+	text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 h1,
@@ -75,7 +90,7 @@ h4 {
 }
 
 ::selection {
-	background: rgb(var(--green-rgb) / 0.3);
+	background-color: color-mix(in srgb, var(--accent) 30%, transparent);
 	color: var(--white);
 }
 
@@ -98,48 +113,20 @@ h4 {
 	border-color: var(--accent);
 }
 
-@keyframes fadeInUp {
-	from {
-		opacity: 0;
-		transform: translateY(20px);
-	}
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
-}
-
-.text-accent {
-	color: var(--accent);
-}
-
-.text-grey {
-	color: var(--grey);
-}
-
-.text-green {
-	color: var(--green);
-}
-
-.anim-fadeInUp {
-	animation: fadeInUp 0.6s ease-out both;
-}
-
 .section {
-	padding: 80px 24px;
-	max-width: 1280px;
+	padding: 0 24px 24px;
+	max-width: none;
 	margin: 0 auto;
-	scroll-margin-top: var(--nav-height);
-	min-height: 100vh;
+	min-height: var(--frame);
 	display: flex;
 	flex-direction: column;
-	justify-content: center;
+	justify-content: flex-start;
 }
 
-.bg-dark-green {
-	background-color: var(--bg-dark-green);
-	box-shadow: 0 0 0 100vmax var(--bg-dark-green);
-	clip-path: inset(0 -100vmax);
+/* Section header rules run edge-to-edge while content keeps its 24px inset */
+.section > .section-header-row {
+	margin-inline: -24px;
+	padding-inline: 24px;
 }
 
 .section-header-row {
@@ -161,11 +148,11 @@ h4 {
 	left: 0;
 	width: 120px;
 	height: 1px;
-	background: var(--secondary);
+	background: var(--accent);
 }
 
 .section-index {
-	color: var(--secondary);
+	color: var(--accent);
 	font-size: 0.78rem;
 	font-weight: 700;
 	line-height: 1;
@@ -178,20 +165,79 @@ h4 {
 	font-size: clamp(1.6rem, 4vw, 2.4rem);
 	font-weight: 700;
 	margin-bottom: 12px;
-	letter-spacing: 0;
-	text-transform: none;
 }
 
 .section-title span {
 	background-color: transparent;
 	color: var(--white);
 	padding: 0;
-	text-shadow: 0 0 12px rgba(34, 197, 94, 0.15);
+	text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+
+/* Desktop scroll-snap, one section per frame. Scoped to html:has(#projects):
+   only the home page has that section, and the 404 shares .section. */
+@media (min-width: 1024px) {
+	/* proximity, not mandatory: a mandatory snap fights the scroll-driven
+	   track in Projects.jsx for the scroll position and lets one gesture
+	   swallow all four project frames. */
+	html:has(#projects) {
+		scroll-snap-type: y proximity;
+	}
+
+	/* Exactly one frame — a fixed height, not a floor. A section allowed to
+	   grow past the frame runs under the next snap point and gets its last
+	   row clipped; one that falls short leaves a band of dead background.
+	   Content inside flexes to fill, so the fit is exact either way. */
+	html:has(#projects) .hero,
+	html:has(#projects) .section {
+		scroll-snap-align: start;
+		height: var(--frame);
+		min-height: 0;
+	}
+
+	/* The one multi-frame section: it must not snap as a single block or
+	   one gesture swallows all four projects. :not(.is-unpinned) because
+	   the reduced-motion stack sizes itself to its content. */
+	html:has(#projects) #projects:not(.is-unpinned) {
+		scroll-snap-align: none;
+		height: calc(var(--project-count, 4) * var(--frame));
+		min-height: 0;
+	}
+}
+
+/* Scroll-driven layout is motion too: snapping the viewport between frames
+   and easing every in-page jump are both things reduced motion rules out.
+   The JS-driven pieces read the same query through useReducedMotion. */
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+
+	html:has(#projects) {
+		scroll-snap-type: none;
+	}
+
+	html:has(#projects) .hero,
+	html:has(#projects) .section {
+		scroll-snap-align: none;
+	}
 }
 
 @media (max-width: 768px) {
+	/* The hamburger row is 2px taller than the desktop links row. */
+	:root {
+		--nav-height: 69px;
+	}
+
 	.section {
-		padding: 64px 20px;
+		/* Top stays 0 here too, so the heading sits under the nav on mobile
+		   the same way it does on desktop. */
+		padding: 0 20px 40px;
+	}
+
+	.section > .section-header-row {
+		margin-inline: -20px;
+		padding-inline: 20px;
 	}
 
 	.section-header-row {
@@ -199,14 +245,12 @@ h4 {
 		gap: 16px;
 		padding-top: 24px;
 		margin-bottom: 32px;
-		align-items: baseline;
 	}
 
 	.section-index {
 		position: relative;
 		top: 0;
 		font-size: 0.75rem;
-		margin-bottom: 0;
 	}
 
 	.section-title {

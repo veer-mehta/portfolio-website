@@ -1,0 +1,32 @@
+.notfound-page {
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100dvh - var(--nav-height));
+}
+
+.notfound-body {
+	flex: 1;
+	justify-content: flex-start;
+}
+
+.notfound-text {
+	max-width: 52ch;
+	color: var(--muted);
+	font-size: 0.92rem;
+	margin-bottom: 28px;
+}
+
+.notfound-link {
+	align-self: flex-start;
+	font-family: var(--font-mono);
+	font-size: 0.85rem;
+	color: var(--accent);
+	border-bottom: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+	padding-bottom: 2px;
+}
+
+.notfound-link:hover,
+.notfound-link:focus-visible {
+	color: var(--white);
+	border-bottom-color: var(--white);
+}
