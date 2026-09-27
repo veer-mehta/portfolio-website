@@ -7,13 +7,9 @@ import './ContactForm.css';
 
 const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY;
 
-// A missing key used to fall back to an empty string, so the request went out,
-// failed server-side, and surfaced as a generic "try again" — indistinguishable
-// from a network error. Fail before the fetch instead, and say so out loud in
-// dev where it is the developer's problem to fix.
 if (!ACCESS_KEY && import.meta.env.DEV) {
 	console.error(
-		'[ContactForm] VITE_WEB3FORMS_ACCESS_KEY is not set — the message form is disabled. Add it to .env.local.'
+		'[ContactForm] VITE_WEB3FORMS_ACCESS_KEY is not set, the message form is disabled. Add it to .env.local.'
 	);
 }
 
@@ -26,7 +22,7 @@ const BUTTON_LABEL = {
 };
 
 const STATUS_MESSAGE = {
-	success: 'Thanks — your message is on its way.',
+	success: 'Thanks, your message is on its way.',
 	error: 'That did not go through. Email me directly instead.',
 	unconfigured: `This form is not configured right now. Email me at ${CONTACT_EMAIL}.`,
 };
@@ -223,8 +219,7 @@ export default function ContactForm() {
 							></textarea>
 						</div>
 
-						{/* Web3Forms rejects the submission if this is checked. Hidden
-						    from people and from assistive tech; only a bot fills it. */}
+						{}
 						<label className="editorial-botcheck" aria-hidden="true">
 							<input type="checkbox" name="botcheck" tabIndex={-1} />
 						</label>
@@ -238,8 +233,7 @@ export default function ContactForm() {
 							{BUTTON_LABEL[status]}
 						</button>
 
-						{/* The outcome was previously only in the button label, which
-						    screen readers do not re-announce. */}
+						{}
 						<p className="editorial-form-status" role="status" aria-live="polite">
 							{STATUS_MESSAGE[status] ?? ''}
 						</p>

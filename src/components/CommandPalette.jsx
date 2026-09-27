@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { scrollBehavior } from '../hooks/useReducedMotion';
 import './CommandPalette.css';
 
@@ -13,14 +13,13 @@ const COMMANDS = [
   { command: 'open leetcode', type: 'url', href: 'https://leetcode.com/u/viirmehta' },
   { command: 'open itch.io', type: 'url', href: 'https://viirmehta.itch.io' },
   { command: 'reseed life', type: 'event', event: 'vm:life-reseed' },
-  { command: 'whoareyou', type: 'print', text: 'Veer Mehta — backend and systems developer, Linux tinkerer, game builder.' },
+  { command: 'whoareyou', type: 'print', text: 'Veer Mehta, backend software developer, Linux tinkerer, game builder.' },
   { command: 'clear', type: 'clear' },
 ];
 
 const LIST_ID = 'cp-options';
 const optionId = (i) => `cp-option-${i}`;
 
-/** Subsequence match; higher = better. 0 = no match. Empty query matches all. */
 function fuzzyScore(query, target) {
   if (!query) return 1;
   let qi = 0;
@@ -46,6 +45,16 @@ export default function CommandPalette({ open, onClose }) {
   const rootRef = useRef(null);
   const restoreRef = useRef(null);
 
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setQuery('');
+      setSelected(0);
+      setOutput('');
+    }
+  }
+
   const matches = useMemo(() => {
     const q = query.trim().toLowerCase();
     return COMMANDS.map((cmd) => ({ cmd, score: fuzzyScore(q, cmd.command.toLowerCase()) }))
@@ -62,14 +71,9 @@ export default function CommandPalette({ open, onClose }) {
       ? active.command.slice(query.length)
       : '';
 
-  // Focus moves in on open and back to whatever had it on close, so dismissing
-  // the palette does not dump keyboard users at the top of the document.
   useEffect(() => {
     if (!open) return;
     restoreRef.current = document.activeElement;
-    setQuery('');
-    setSelected(0);
-    setOutput('');
     const id = requestAnimationFrame(() => inputRef.current?.focus());
     return () => {
       cancelAnimationFrame(id);
@@ -78,8 +82,6 @@ export default function CommandPalette({ open, onClose }) {
     };
   }, [open]);
 
-  // A press anywhere outside dismisses it, the way a command line should.
-  // The trigger is exempt: it toggles, and closing here first would fight it.
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (e) => {
@@ -91,7 +93,7 @@ export default function CommandPalette({ open, onClose }) {
     return () => window.removeEventListener('pointerdown', onPointerDown);
   }, [open, onClose]);
 
-  const run = (cmd) => {
+  const run = useCallback((cmd) => {
     if (!cmd) return;
     if (cmd.type === 'nav') {
       document.getElementById(cmd.target)?.scrollIntoView({ behavior: scrollBehavior() });
@@ -109,9 +111,8 @@ export default function CommandPalette({ open, onClose }) {
       setQuery('');
       setSelected(0);
     }
-  };
+  }, [onClose]);
 
-  // Window-capture handler so keys are intercepted before the page (vim j/k/G) sees them.
   useEffect(() => {
     if (!open) return;
     const onKey = (e) => {
@@ -125,10 +126,6 @@ export default function CommandPalette({ open, onClose }) {
         e.preventDefault();
         setSelected((s) => Math.max(s - 1, 0));
       } else if (e.key === 'Tab') {
-        // Completes when there is something to complete, and otherwise keeps
-        // focus inside the palette. Tab used to walk into the page behind
-        // while this handler still swallowed every keystroke, which left the
-        // caret and the focus ring in two different places.
         e.preventDefault();
         if (ghost) {
           setQuery(active.command);
@@ -142,8 +139,7 @@ export default function CommandPalette({ open, onClose }) {
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, active, ghost, matches.length, onClose]);
+  }, [open, active, ghost, matches.length, onClose, run]);
 
   if (!open) return null;
 

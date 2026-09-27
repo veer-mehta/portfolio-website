@@ -1,9 +1,7 @@
-# Dependencies
 node_modules/
 .pnp
 .pnp.js
 
-# Production & Build outputs
 dist/
 dist-ssr/
 build/
@@ -12,13 +10,11 @@ out/
 .parcel-cache/
 .turbo/
 
-# Environment Variables & Secrets
 .env
 .env.*
 !.env.example
 *.local
 
-# Logs
 logs/
 *.log
 npm-debug.log*
@@ -27,7 +23,6 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Editor & IDE artifacts
 .vscode/
 !.vscode/extensions.json
 .idea/
@@ -51,7 +46,6 @@ lerna-debug.log*
 .gemini/
 .remember/
 
-# Operating System Files
 .DS_Store
 .DS_Store?
 ._*
@@ -61,12 +55,10 @@ ehthumbs.db
 Thumbs.db
 [Dd]esktop.ini
 
-# Testing & Coverage
 coverage/
 .coverage/
 .nyc_output/
 
-# Temporary & Cache Files
 *.tmp
 *.temp
 *.bak

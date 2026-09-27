@@ -14,22 +14,13 @@
 	--accent: var(--green);
 	--muted: #a3a3a3;
 
-	/* The navbar is height-locked to this token and is sticky/in-flow, so
-	   the JS that reads offsetHeight and the CSS that derives --frame from
-	   it can never disagree. Changing the bar's look means changing this. */
 	--nav-height: 67px;
-	/* One screen minus the fixed nav — one "frame". The Projects section is
-	   one frame per project and its snap markers are placed in multiples of
-	   it, so it is defined globally rather than only inside the desktop
-	   media query where the snapping itself lives. */
 	--frame: calc(100dvh - var(--nav-height));
 	--section-padding-top: 28px;
 	--font-serif: Fraunces, Newsreader, serif;
 	--font-mono: 'Martian Mono', monospace;
 }
 
-/* Sections recolour their own --accent; root green stays for the hero,
-   skills, navbar and anything outside a section. */
 #experience {
 	--accent: #5ec8ff;
 }
@@ -64,7 +55,6 @@ body {
 	background-color: var(--bg-primary);
 	color: var(--text);
 	line-height: 1.8;
-	/* clip, not hidden — hidden makes body a scroll container and kills the sticky navbar */
 	overflow-x: clip;
 }
 
@@ -123,7 +113,6 @@ h4 {
 	justify-content: flex-start;
 }
 
-/* Section header rules run edge-to-edge while content keeps its 24px inset */
 .section > .section-header-row {
 	margin-inline: -24px;
 	padding-inline: 24px;
@@ -174,20 +163,11 @@ h4 {
 	text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 15%, transparent);
 }
 
-/* Desktop scroll-snap, one section per frame. Scoped to html:has(#projects):
-   only the home page has that section, and the 404 shares .section. */
 @media (min-width: 1024px) {
-	/* proximity, not mandatory: a mandatory snap fights the scroll-driven
-	   track in Projects.jsx for the scroll position and lets one gesture
-	   swallow all four project frames. */
 	html:has(#projects) {
 		scroll-snap-type: y proximity;
 	}
 
-	/* Exactly one frame — a fixed height, not a floor. A section allowed to
-	   grow past the frame runs under the next snap point and gets its last
-	   row clipped; one that falls short leaves a band of dead background.
-	   Content inside flexes to fill, so the fit is exact either way. */
 	html:has(#projects) .hero,
 	html:has(#projects) .section {
 		scroll-snap-align: start;
@@ -195,9 +175,6 @@ h4 {
 		min-height: 0;
 	}
 
-	/* The one multi-frame section: it must not snap as a single block or
-	   one gesture swallows all four projects. :not(.is-unpinned) because
-	   the reduced-motion stack sizes itself to its content. */
 	html:has(#projects) #projects:not(.is-unpinned) {
 		scroll-snap-align: none;
 		height: calc(var(--project-count, 4) * var(--frame));
@@ -205,9 +182,6 @@ h4 {
 	}
 }
 
-/* Scroll-driven layout is motion too: snapping the viewport between frames
-   and easing every in-page jump are both things reduced motion rules out.
-   The JS-driven pieces read the same query through useReducedMotion. */
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;
@@ -224,14 +198,11 @@ h4 {
 }
 
 @media (max-width: 768px) {
-	/* The hamburger row is 2px taller than the desktop links row. */
 	:root {
 		--nav-height: 69px;
 	}
 
 	.section {
-		/* Top stays 0 here too, so the heading sits under the nav on mobile
-		   the same way it does on desktop. */
 		padding: 0 20px 40px;
 	}
 

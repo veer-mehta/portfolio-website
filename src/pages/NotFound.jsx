@@ -19,8 +19,7 @@ export default function NotFound() {
 					</div>
 				</div>
 				<p className="notfound-text">
-					That route doesn&apos;t exist — it may have been removed, or the link was
-					mistyped.
+					That route doesn&apos;t exist.
 				</p>
 				<Link to="/" className="notfound-link">
 					back home <span aria-hidden="true">→</span>

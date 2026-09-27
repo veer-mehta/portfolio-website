@@ -1,5 +1,4 @@
 .hero {
-	/* Matches .section: the sticky nav occupies the band above. */
 	min-height: var(--frame);
 	display: flex;
 	align-items: center;
@@ -13,8 +12,6 @@
 	max-width: 1180px;
 	margin: 0 auto;
 	width: 100%;
-	/* The navbar is sticky and in flow, so it already reserves its own
-	   band above this. No nav clearance needed here. */
 	padding: 40px 24px 28px;
 	position: relative;
 	z-index: 2;
@@ -64,9 +61,6 @@
 	transform: translateY(0);
 }
 
-/* The field is black at rest now, so nothing is competing with the type and
-   it can be set as large as the frame allows. min() keeps it inside a short
-   viewport: at 1280x600 an unclamped 12vw would overflow the frame alone. */
 .hero-name {
 	font-family: var(--font-serif);
 	font-size: clamp(4rem, min(11.5vw, 17dvh), 9.5rem);
@@ -220,17 +214,12 @@
 		min-height: 48px;
 	}
 }
-/* Desktop scroll-snap: one frame tall. The content block centres itself
-   inside whatever is left, so these values are margin for the automaton to
-   show through rather than spacing the content depends on. */
 @media (min-width: 1024px) {
 	.hero-container {
 		padding: 44px 24px 26px;
 	}
 }
 
-/* Laptop heights (1366x768 gives a ~700px frame, not 733). The hero's
-   type is a fixed size, so the padding has to give way instead. */
 @media (min-width: 1024px) and (max-height: 820px) {
 	.hero-container {
 		padding: 28px 24px 20px;
@@ -241,9 +230,6 @@
 	}
 }
 
-/* Short frames: the name is the single biggest thing here, so it gives way
-   first — 17dvh of a 600px viewport is still 102px of type before any of
-   the copy below it has been laid out. */
 @media (min-width: 1024px) and (max-height: 680px) {
 	.hero-container {
 		padding: 14px 24px 12px;

@@ -107,8 +107,6 @@ void main() {
 `;
 
 export default function Balatro({
-  // Defaults mirror the call site in Projects.jsx: the #projects accent, a
-  // deep blue at comparable luminance, and the page black as the floor.
   color1 = '#d9534f',
   color2 = '#1B4A73',
   color3 = '#0a0e0c',
@@ -122,11 +120,6 @@ export default function Balatro({
   useEffect(() => { activeRef.current = active; }, [active]);
   useEffect(() => { fadeRef.current = fadeMs; }, [fadeMs]);
 
-  // Builds the WebGL side once, then hands back nothing but a way to run and
-  // park it. React only ever sets the switch; the loop and the global
-  // listeners live and die with it. The colors are in the deps because the
-  // fragment shader uniforms are set from them at init; if they change we
-  // tear down and rebuild.
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
@@ -183,9 +176,6 @@ export default function Balatro({
     let running = false;
 
     function drawFrame(time) {
-      // The clock only moves while we are drawing. An idle background is
-      // parked where it stopped, so re-entry resumes the same pattern
-      // rather than teleporting it forward.
       if (last) elapsed += Math.min(time - last, 100) / 1000;
       last = time;
       program.uniforms.iTime.value = elapsed;
@@ -199,10 +189,7 @@ export default function Balatro({
 
     function start() {
       if (animationFrameId) return;
-      // No delta to bank across the gap we just sat out.
       last = 0;
-      // One frame up front, so a background fading up already has real
-      // pixels underneath it instead of a blank canvas.
       drawFrame(performance.now());
       animationFrameId = requestAnimationFrame(frame);
     }
@@ -233,8 +220,6 @@ export default function Balatro({
       } else {
         window.removeEventListener('resize', resize);
         window.removeEventListener('mousemove', handleMouseMove);
-        // Still fading out, still on screen. Keep drawing until the fade is
-        // over so it dissolves away rather than freezing mid-frame.
         releaseId = setTimeout(stop, fadeRef.current);
       }
     }
@@ -256,8 +241,6 @@ export default function Balatro({
     };
   }, [color1, color2, color3]);
 
-  // The prop is the switch, nothing more: it says whether this background is
-  // the one on screen, and the engine handles the rest of the timing.
   useEffect(() => {
     if (engineRef.current) engineRef.current(active);
   }, [active]);

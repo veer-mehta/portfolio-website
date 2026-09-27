@@ -36,8 +36,7 @@ function App() {
         onTogglePalette={() => setPaletteOpen((v) => !v)}
       />
       <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
-      {/* Each page owns its footer. On the home page it is the last row of
-          the links section by design, so App must not add a second one. */}
+      {}
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="*" element={<NotFound />} />

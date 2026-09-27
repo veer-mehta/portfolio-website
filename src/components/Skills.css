@@ -1,4 +1,3 @@
-/* Skills — full-bleed tier table: header in corner cell × S/A/B/C rows */
 
 :root {
 	--tier-s: #d43e39;
@@ -8,9 +7,6 @@
 }
 
 #skills {
-	/* Flush at both ends: the header rule sits under the nav and the last
-	   tier row's bottom border lands on the frame edge. The table is
-	   full-bleed horizontally, so a bottom inset just read as a gap. */
 	padding: 0;
 }
 
@@ -43,7 +39,6 @@
 	border-bottom: 1px solid var(--border-color);
 }
 
-/* Header row — "Proficiency" label above the tier column */
 .tier-corner {
 	display: flex;
 	align-items: center;
@@ -71,21 +66,18 @@
 	min-width: 0;
 }
 
-/* Proficiency cell — the only background in the table. */
 .tier-label {
 	display: flex;
 	align-items: center;
 	justify-content: center;
 	font-family: 'Press Start 2P', 'Martian Mono', monospace;
-	font-size: 1.5rem;
+	font-size: 1.75rem;
 	color: #0a0e0c;
 	position: relative;
 	z-index: 2;
 }
 
-/* Hover hint — plain-language meaning of the tier, shown inside the cell: the
-   inverse of a skill card's hover (dark square, coloured text), inset evenly
-   so it keeps the label cell's square. */
+
 .tier-label::after {
 	content: "";
 	position: absolute;
@@ -121,9 +113,6 @@
 	transform: scale(1);
 }
 
-/* The hint text is 13px bold, so it needs 4.5:1, and the darkened
-   --tier-s fill only reaches 4.21. Lightened just past that. The border
-   stays on the token. */
 .tier-s .tier-label::after { content: "things I'm very good at"; border-color: var(--tier-s); color: #d74945; }
 .tier-a .tier-label::after { content: "things I'm good at"; border-color: var(--tier-a); color: var(--tier-a); }
 .tier-b .tier-label::after { content: "things I'm comfortable with"; border-color: var(--tier-b); color: var(--tier-b); }
@@ -146,7 +135,6 @@
 	background: transparent;
 }
 
-/* Skill cell — identical size for every skill, no borders */
 .skill-card {
 	display: flex;
 	flex-direction: column;
@@ -173,8 +161,6 @@
 	outline-offset: 2px;
 }
 
-/* Hover fill is its own square element rather than the card background, so it
-   echoes the square tier cells; z-index -1 keeps it behind the in-flow content. */
 .skill-card {
 	position: relative;
 }
@@ -200,14 +186,13 @@
 	opacity: 1;
 }
 
-/* Hover highlights with the row's tier color */
 .tier-s .skill-card { --tier-fill: var(--tier-s); }
 .tier-a .skill-card { --tier-fill: var(--tier-a); }
 .tier-b .skill-card { --tier-fill: var(--tier-b); }
 .tier-c .skill-card { --tier-fill: var(--tier-c); }
 
 .skill-icon {
-	font-size: 2.5rem;
+	font-size: clamp(2.5rem, 4.5vw, 3rem);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -224,7 +209,7 @@
 
 .skill-name {
 	font-family: var(--font-mono);
-	font-size: 0.74rem;
+	font-size: clamp(0.74rem, 1.4vw, 0.9rem);
 	font-weight: 700;
 	color: var(--grey);
 	text-align: center;
@@ -254,8 +239,6 @@
 		padding-inline: 20px;
 	}
 
-	/* The 4-column tier table needs ~720px, so below 768px it is stacked:
-	   one labelled block per tier, category names injected from data-cat. */
 	.tier-table {
 		display: block;
 		overflow-x: visible;
@@ -269,8 +252,6 @@
 		padding: 4px 0 20px;
 	}
 
-	/* Compound selector: the header IS a .tier-row, so a plain rule ties on
-	   specificity with the display:block above and loses on source order. */
 	.tier-row.tier-header-row {
 		display: none;
 	}
@@ -280,11 +261,10 @@
 		gap: 14px;
 		padding: 14px 20px;
 		font-family: var(--font-mono);
-		font-size: 1.15rem;
+		font-size: 1.3rem;
 		letter-spacing: 0.06em;
 	}
 
-	/* No hover on touch, so the meaning is always shown inline */
 	.tier-label::after {
 		position: static;
 		inset: auto;
@@ -318,7 +298,6 @@
 		color: var(--grey);
 	}
 
-	/* Skip the heading for a category that has nothing at this tier */
 	.tier-cell:not(:has(.skill-card))::before {
 		display: none;
 	}
@@ -329,22 +308,18 @@
 	}
 
 	.skill-icon {
-		font-size: 1.9rem;
+		font-size: clamp(1.9rem, 5.5vw, 2.75rem);
 	}
 
-	/* Wrap instead of ellipsis-truncating: 88px cards clipped
-	   "infrastructure" to "infrastruc…". */
 	.skill-name {
 		white-space: normal;
 		overflow: visible;
 		text-overflow: clip;
 		line-height: 1.35;
-		font-size: 0.62rem;
+		font-size: clamp(0.62rem, 2.4vw, 0.8rem);
 	}
 }
 
-/* Desktop scroll-snap: one frame tall. The tallest tier row carries the
-   most skill names, so the table needs slightly less padding to fit. */
 @media (min-width: 1024px) {
 	#skills .section-header-row {
 		padding-top: 16px;
@@ -359,9 +334,6 @@
 	}
 }
 
-/* Square cells mean the first column must be as wide as the row is tall, so
-   both are derived from the section's one frame height via container units;
-   --card-w sizes each card off that same square cell. */
 @media (min-width: 1024px) {
 	.tier-table {
 		container-type: size;
@@ -369,40 +341,30 @@
 	}
 
 	.tier-row {
-		/* 5px = the 1px borders top and bottom of the four rows. */
 		--tier-mark: calc((100cqh - var(--tier-head) - 5px) / 4);
 		grid-template-columns: var(--tier-mark) repeat(4, 1fr);
 		flex: 1 1 0;
 		min-height: 0;
 	}
 
-	/* Compound selector: .tier-header-row is also a .tier-row, so a plain
-	   .tier-header-row rule would tie with the flex:1 above and lose. */
 	.tier-row.tier-header-row {
 		height: var(--tier-head);
 		flex: 0 0 var(--tier-head);
 	}
 
-	/* .tier-label gets no width: it stretches to fill the square grid area. */
 
-	/* ponytail: assumes at most two card rows per cell. */
 	.skill-card {
 		--card-w: min(116px, calc((100cqw - var(--tier-mark)) / 8 - 18px));
-		/* two card rows + 10px gap + 10px cell padding top and bottom */
 		--card-h: calc((var(--tier-mark) - 30px) / 2);
 		width: var(--card-w);
 		height: var(--card-h);
 	}
 
-	/* Icon budget is what is left after the name and its 6px margin; the
-	   22px floor keeps the full 2.5rem icon on any frame tall enough. */
 	.skill-icon {
-		font-size: clamp(1.5rem, calc(var(--card-h) - 22px), 2.5rem);
+		font-size: clamp(1.75rem, calc(var(--card-h) * 0.6), 4.5rem);
 	}
 
-	/* Keyed to the card's width, not its height: the name is the widest and
-	   only ellipsisable thing in it. The 0.6rem floor keeps narrow cells legible. */
 	.skill-name {
-		font-size: clamp(0.6rem, calc(var(--card-w) / 8.4), 0.74rem);
+		font-size: clamp(0.6rem, calc(var(--card-h) / 7), 0.95rem);
 	}
 }

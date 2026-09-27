@@ -1,7 +1,4 @@
 .footer {
-  /* Viewport-wide footer: counteract #links-section's 24px padding.
-     width: 100% = parent content box (viewport - 48px).
-     calc(100% + 48px) = viewport width. */
   width: calc(100% + 48px);
   margin-left: -24px;
   background-color: var(--bg-primary);
@@ -63,15 +60,12 @@
   color: var(--white);
 }
 
-/* Home page: footer is a flex child of #links-section.
-   The negative margin on .footer (above) already pulls it to viewport edges. */
 #links-section .footer {
   background: none;
   margin-top: 20px;
   min-height: 64px;
 }
 
-/* 404 page: footer stands alone, keeps 24px gutter. */
 @media (max-width: 768px) {
   .footer {
     width: calc(100% + 40px);

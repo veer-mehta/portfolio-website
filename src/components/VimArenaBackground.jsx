@@ -33,8 +33,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 	useEffect(() => { activeRef.current = active; }, [active]);
 	useEffect(() => { fadeRef.current = fadeMs; }, [fadeMs]);
 
-	// Builds the canvas side once, then hands back nothing but a way to run
-	// and park it. React only ever sets the switch.
 	useEffect(() => {
 		const canvas = canvasRef.current;
 		if (!canvas) return;
@@ -51,7 +49,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 		let releaseId = 0;
 		let running = false;
 		let disposed = false;
-		// Viewport the cached text was built for.
 		let linesW = 0;
 		let linesH = 0;
 
@@ -75,9 +72,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 			linesH = height;
 		};
 
-		// Resizing the canvas is cheap; rebuilding the text is not. They are
-		// separated so activation can do the first without paying for the
-		// second.
 		const syncSize = () => {
 			width = window.innerWidth;
 			height = window.innerHeight;
@@ -100,7 +94,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 
 		if (document.fonts) {
 			document.fonts.ready.then(() => {
-				// The real font changes charWidth, so this one has to rebuild.
 				if (disposed) return;
 				syncSize();
 				ensureLines(true);
@@ -112,22 +105,22 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 			let x = 0, y = 0, tx = 0, ty = 0;
 			const edge = Math.floor(Math.random() * 4);
 
-			if (edge === 0) { // left -> right
+			if (edge === 0) {
 				x = -margin;
 				y = Math.random() * height;
 				tx = width + margin;
 				ty = y + (Math.random() - 0.5) * 200;
-			} else if (edge === 1) { // right -> left
+			} else if (edge === 1) {
 				x = width + margin;
 				y = Math.random() * height;
 				tx = -margin;
 				ty = y + (Math.random() - 0.5) * 200;
-			} else if (edge === 2) { // top -> bottom
+			} else if (edge === 2) {
 				x = Math.random() * width;
 				y = -margin;
 				tx = x + (Math.random() - 0.5) * 200;
 				ty = height + margin;
-			} else { // bottom -> top
+			} else {
 				x = Math.random() * width;
 				y = height + margin;
 				tx = x + (Math.random() - 0.5) * 200;
@@ -153,9 +146,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 		};
 
 		const step = (time) => {
-			// The clock only moves while we are drawing. An idle background
-			// is parked where it stopped, and the first frame back carries no
-			// delta, so resuming never lurches the enemies forward.
 			const delta = lastTime ? Math.min(time - lastTime, 100) : 0;
 			lastTime = time;
 
@@ -179,11 +169,9 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 				ctx.fillText(textLines[r], 0, r * ROW_HEIGHT);
 			}
 
-			// Update & draw enemies
 			for (let i = enemies.length - 1; i >= 0; i--) {
 				const e = enemies[i];
 
-				// Move towards target
 				const dx = e.targetX - e.x;
 				const dy = e.targetY - e.y;
 				const dist = Math.hypot(dx, dy);
@@ -193,7 +181,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 					e.y += (dy / dist) * e.speed * dt;
 				}
 
-				// Twitchy grid lerp for authentic buggy movement
 				const col = Math.floor(e.x / charWidth);
 				const row = Math.floor(e.y / ROW_HEIGHT);
 				const targetGX = col * charWidth + charWidth / 2;
@@ -203,7 +190,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 				e.bodyX += (targetGX - e.bodyX) * lerpFactor;
 				e.bodyY += (targetGY - e.bodyY) * lerpFactor;
 
-				// Remove if offscreen
 				if (
 					e.x < -120 || e.x > width + 120 ||
 					e.y < -120 || e.y > height + 120
@@ -212,7 +198,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 					continue;
 				}
 
-				// Draw enemy red box & character
 				const boxSize = 24;
 				ctx.fillStyle = '#b32d2d';
 				ctx.fillRect(e.bodyX - boxSize / 2, e.bodyY - boxSize / 2, boxSize, boxSize);
@@ -223,7 +208,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 				ctx.textBaseline = 'middle';
 				ctx.fillText(e.char, e.bodyX, e.bodyY);
 
-				// Draw floating yellow label if present
 				if (e.label) {
 					const labelY = e.bodyY - 20;
 					ctx.fillStyle = '#000000';
@@ -244,8 +228,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 		const start = () => {
 			if (animId) return;
 			lastTime = 0;
-			// One frame up front, so a background fading up already has real
-			// pixels underneath it instead of a blank canvas.
 			step(performance.now());
 			animId = requestAnimationFrame(loop);
 		};
@@ -263,16 +245,12 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 			clearTimeout(releaseId);
 			releaseId = 0;
 			if (next) {
-				// Sizing only. The text is already built; rebuilding it here
-				// is what used to stall the handover into this background.
 				syncSize();
 				ensureLines();
 				window.addEventListener('resize', resize);
 				start();
 			} else {
 				window.removeEventListener('resize', resize);
-				// Still fading out, still on screen. Keep drawing until the
-				// fade is over so it dissolves instead of freezing.
 				releaseId = setTimeout(stop, fadeRef.current);
 			}
 		};
@@ -289,8 +267,6 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 		};
 	}, []);
 
-	// The prop is the switch, nothing more: it says whether this background
-	// is the one on screen, and the engine handles the rest of the timing.
 	useEffect(() => {
 		if (engineRef.current) engineRef.current(active);
 	}, [active]);

@@ -24,19 +24,12 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 
 	const isHome = location.pathname === "/";
 
-	// Reset the menu on navigation. Done during render rather than from an
-	// effect: a synchronous setState in an effect body schedules a second
-	// render pass for something that is really just derived state, which is
-	// what react-hooks/set-state-in-effect objects to.
 	const [navKey, setNavKey] = useState(location.key);
 	if (location.key !== navKey) {
 		setNavKey(location.key);
 		setMenuOpen(false);
 	}
 
-	// Nav paints with the active section's accent, read from that section's CSS.
-	// Only a successful read is cached: storing "" for a section that had not
-	// mounted yet would satisfy the cache check forever and freeze the accent.
 	useEffect(() => {
 		const item = MENU_ITEMS.find((i) => i.id === activeSection);
 		if (!item) return;
@@ -52,8 +45,6 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 		}
 	}, [activeSection]);
 
-	// Shared underline slides from the old active link to the new one —
-	// right when moving down a section, left when moving up.
 	useEffect(() => {
 		let cancelled = false;
 		const measure = () => {
@@ -68,9 +59,6 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 				top: el.offsetTop + el.offsetHeight - 2,
 				width: el.offsetWidth,
 			};
-			// Same values, same object — the ResizeObserver below fires once
-			// on observe, and a fresh object every time would re-render for
-			// nothing.
 			setUnderline((u) =>
 				u.left === next.left && u.top === next.top && u.width === next.width ? u : next
 			);
@@ -78,11 +66,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 
 		measure();
 
-		// The first measure can land before Martian Mono has swapped in, so
-		// offsetWidth is the fallback font's width and the bar ends up short
-		// of the word — and nothing re-measured it until the next resize.
-		// Re-measure when the real font arrives, and whenever the link's own
-		// box changes size.
+		
 		document.fonts?.ready.then(measure);
 
 		const el = linkRefs.current[activeSection];
@@ -97,7 +81,6 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 		};
 	}, [activeSection, menuOpen]);
 
-	// Scroll to the hash target on route change.
 	useEffect(() => {
 		if (isHome && location.hash) {
 			const id = location.hash.replace("#", "");
@@ -111,8 +94,6 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 		}
 	}, [isHome, location.hash]);
 
-	// An open mobile menu is dismissible the way a menu should be: Escape,
-	// or a press anywhere outside the bar.
 	useEffect(() => {
 		if (!menuOpen) return;
 		const onKey = (e) => {
@@ -129,9 +110,6 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 		};
 	}, [menuOpen]);
 
-	// Track active section and scroll state. Section bounds are cached as
-	// document offsets and re-measured on resize, so the scroll handler
-	// never forces a synchronous layout.
 	useEffect(() => {
 		let bounds = [];
 		const measure = () => {
@@ -153,7 +131,6 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 			const y = window.scrollY;
 			setScrolled(y > 40);
 
-			// Off the home page there are no sections to be inside of.
 			if (!isHome) {
 				setActiveSection("");
 				return;
@@ -255,9 +232,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 					<span className="toggle-bar" />
 				</button>
 
-				{/* Wrapper so the links and the / button slide as one group.
-				    display:contents on mobile, so the dropdown still anchors
-				    to the bar rather than to this element. */}
+				{}
 				<div className="navbar-nav">
 				<ul className={`navbar-links ${menuOpen ? "open" : ""}`}>
 					{MENU_ITEMS.map((item) => {
@@ -294,7 +269,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 					}}
 					aria-label="Command palette"
 					aria-expanded={paletteOpen}
-					title="Command palette — press /"
+					title="Command palette: press /"
 				>
 					/
 				</button>

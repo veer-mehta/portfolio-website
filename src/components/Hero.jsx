@@ -35,8 +35,6 @@ export default function Hero() {
 	const runScramble = useCallback((targetText) => {
 		clearInterval(animIntervalRef.current);
 
-		// Reduced motion: the pill still swaps its text, it just does not
-		// churn through glyphs to get there.
 		if (reducedMotionRef.current) {
 			setPillText(targetText);
 			pillTextRef.current = targetText;
@@ -57,7 +55,6 @@ export default function Hero() {
 			let output = "";
 
 			if (frame <= resizeFrames) {
-				// Phase 1: Resize pill to target dimensions while scrambling all characters
 				const progress = frame / resizeFrames;
 				const currentLen = Math.round(fromText.length + (targetText.length - fromText.length) * progress);
 
@@ -68,7 +65,6 @@ export default function Hero() {
 					output += glyphBuffer[i];
 				}
 			} else if (frame < totalFrames) {
-				// Phase 2: Pill reached target dimensions; all characters scramble together
 				for (let i = 0; i < targetText.length; i++) {
 					if (targetText[i] === " ") {
 						output += " ";
@@ -80,7 +76,6 @@ export default function Hero() {
 					}
 				}
 			} else {
-				// Phase 3: Final frame - load all characters simultaneously
 				clearInterval(animIntervalRef.current);
 				setPillText(targetText);
 				pillTextRef.current = targetText;
@@ -92,8 +87,6 @@ export default function Hero() {
 		}, FRAME_INTERVAL);
 	}, []);
 
-	// The palette's "reseed life" replays the opening bloom; the pill reports
-	// it and scrambles back to the location after a beat.
 	useEffect(() => {
 		const onReseed = () => {
 			clearTimeout(resetTimerRef.current);

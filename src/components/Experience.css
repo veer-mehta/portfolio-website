@@ -1,10 +1,5 @@
-/* Full-bleed. */
 #experience {
   width: 100%;
-  /* The timeline's curve is drawn 300px past the last card and the SVG lets
-     it overflow, so the section has to trim it here or the line and its
-     travelling pulse paint over the next section. Sideways the clip is wide
-     open; only the top and bottom cut. */
   clip-path: inset(0 -100vmax);
 }
 
@@ -12,8 +7,6 @@
   position: relative;
   margin-top: 8px;
   width: 100%;
-  /* Takes whatever the heading leaves; min-height: 0 lets it compress
-     rather than push the section past one frame. */
   flex: 1;
   min-height: 0;
   padding: 0 48px 60px;
@@ -30,7 +23,6 @@
   z-index: 10;
 }
 
-/* single line, drawn in via JS-computed stroke-dasharray/offset */
 .exp-line-draw {
   fill: none;
   stroke: var(--accent);
@@ -40,7 +32,6 @@
   filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 45%, transparent));
 }
 
-/* small glow that travels the length of the line once drawn in */
 .exp-line-pulse {
   fill: none;
   stroke: var(--accent);
@@ -202,7 +193,6 @@
   line-height: 1.2;
 }
 
-/* Key phrases inside bullet content */
 .exp-hl {
   font-weight: inherit;
   text-decoration: underline;
@@ -331,7 +321,6 @@
     display: none;
   }
 
-  /* Belt and braces: the JS also sets these inline, which outranks this. */
   .exp-line-draw {
     transition: none;
     stroke-dasharray: none;
@@ -408,15 +397,8 @@
     font-size: 0.78rem;
   }
 }
-/* Desktop scroll-snap: this section is exactly one frame tall, so the type has
-   to be sized against the frame it lands in — a small ladder, stepped up by
-   viewport height and stepped back down by viewport width, because the 60%
-   cards wrap every bullet into extra lines on a narrow desktop. */
 
-/* Foundation: the tight end of the desktop range (681-760px tall), plus the
-   fallback for anything the bands below do not claim. */
 @media (min-width: 1024px) {
-  /* Slack falls to the bottom, so it reads as the end of the timeline. */
   #experience {
     padding-bottom: 14px;
   }
@@ -625,8 +607,6 @@
   }
 }
 
-/* Narrow desktop (1024-1200px): the 60%-wide cards wrap the bullets into many
-   more lines, so step the type back down regardless of height. */
 @media (min-width: 1024px) and (max-width: 1200px) and (min-height: 681px) {
   .exp-role {
     font-size: 1.65rem;

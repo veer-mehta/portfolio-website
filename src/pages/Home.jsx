@@ -10,7 +10,7 @@ export default function Home() {
     <main>
       <Seo
         title="Veer Mehta | Developer Portfolio"
-        description="Veer Mehta is a software developer in Ahmedabad building games, backend systems, and Linux infrastructure — with the projects and experience to show for it."
+        description="Veer Mehta is a software developer in Ahmedabad building games, backend systems, and Linux infrastructure."
         path="/"
       />
       <Hero />

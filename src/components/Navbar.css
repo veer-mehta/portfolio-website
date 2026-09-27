@@ -1,15 +1,7 @@
-/* ═══════════════════════════════════════════
-   Navbar — clean, minimal, inline
-   ═══════════════════════════════════════════ */
 
 .navbar {
-  /* sticky, not fixed: the bar stays in flow at the top of the document,
-     so the hero begins underneath it instead of being covered by it. */
   position: sticky;
   top: 0;
-  /* Pinned to --nav-height so the JS that measures offsetHeight and the
-     CSS that computes --frame can never disagree. A navbar taller than the
-     token makes scroll-snap and the scroll-driven track pull apart. */
   height: var(--nav-height);
   z-index: 1000;
   transition: border-color 0.35s ease, box-shadow 0.35s ease;
@@ -34,7 +26,6 @@
   padding: 0 32px;
 }
 
-/* ── Logo ─────────────────────────────────── */
 
 .navbar-logo {
   font-family: var(--font-mono);
@@ -54,7 +45,6 @@
   text-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
 }
 
-/* ── Nav links (desktop) ──────────────────── */
 
 .navbar-links {
   list-style: none;
@@ -110,7 +100,6 @@
   text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
 }
 
-/* Shared underline that travels between links (measured in Navbar.jsx) */
 .nav-underline {
   position: absolute;
   left: 0;
@@ -124,13 +113,10 @@
   will-change: transform;
 }
 
-/* Transparent on mobile so the links dropdown still anchors to the bar and
-   spans its full width; a real flex row on desktop (see the 769px block). */
 .navbar-nav {
   display: contents;
 }
 
-/* ── Command palette button ───────────────── */
 
 .navbar-cmd {
   font-family: var(--font-mono);
@@ -153,7 +139,6 @@
   outline: none;
 }
 
-/* ── Mobile toggle ────────────────────────── */
 
 .navbar-toggle {
   display: none;
@@ -198,7 +183,6 @@
   background: var(--accent);
 }
 
-/* ── Responsive ───────────────────────────── */
 
 @media (max-width: 768px) {
   .navbar-inner {
@@ -254,8 +238,6 @@
     padding: 6px 20px 14px;
   }
 
-  /* The shared underline is positioned from desktop link metrics and has
-     no meaning in the stacked dropdown. */
   .nav-underline {
     display: none;
   }
@@ -286,8 +268,6 @@
     position: relative;
   }
 
-  /* The slide from centred to right-aligned lives on the group; the 50% in
-     the transform is half the group's width, so it still lands centred. */
   .navbar-nav {
     display: flex;
     align-items: center;

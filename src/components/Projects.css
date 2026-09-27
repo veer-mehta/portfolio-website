@@ -2,15 +2,10 @@
     padding: 0;
     position: relative;
 
-    /* One background fade serves every layer. It has to finish inside the
-       slide window, which is only ~250px of scroll, so the previous fade is
-       always done before the next one starts. Keep in step with
-       BG_FADE_MS in Projects.jsx. */
     --project-bg-fade: 0.5s;
     --project-bg-fade-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* One frame pinned while vertical scroll drives the horizontal track */
 #projects {
     display: block;
     max-width: none;
@@ -20,7 +15,6 @@
 
 .projects-pin {
     position: sticky;
-    /* Clears the sticky navbar, which is in flow above this section. */
     top: var(--nav-height);
     height: var(--frame);
     overflow: hidden;
@@ -34,9 +28,6 @@
     padding-inline: 24px;
 }
 
-/* At most one of these is at full opacity. They are viewport-fixed, and a
-   project with no shader of its own shows neither — the layer fades out to
-   the page background, which is the site's black. */
 .project-balatro-fixed-bg,
 .project-vimarena-fixed-bg {
     position: fixed;
@@ -48,9 +39,6 @@
     background-color: transparent;
     opacity: 0;
     visibility: hidden;
-    /* visibility is discrete, so riding it on the same clock as opacity
-       left the layer compositing for the whole fade. Flip it on instantly
-       when showing, and only once opacity has reached 0 when hiding. */
     transition:
         opacity var(--project-bg-fade) var(--project-bg-fade-ease),
         visibility 0s linear var(--project-bg-fade);
@@ -75,9 +63,6 @@
     z-index: 1;
 }
 
-/* Promoting the track makes a raster layer four viewports wide, which is a
-   lot of texture to hold resident between scrolls. Ask for it only while
-   the track is moving. */
 .projects-modern-view.is-scrolling .projects-interactive-list {
     will-change: transform;
 }
@@ -87,8 +72,6 @@
     flex: 0 0 100%;
     height: 100%;
     min-height: 0;
-    /* hidden, not auto — the entry scrolling on its own eats the wheel the
-       track needs. #projects.is-unpinned .project-entry restores the flow. */
     overflow: hidden;
     padding: 0 24px 24px;
     display: flex;
@@ -168,9 +151,6 @@
     border: 1px solid var(--border-color);
 }
 
-/* A pinned entry cannot scroll, so its tallest element has to be bounded or
-   a short viewport clips it. The image is object-fit: contain, so it just
-   letterboxes into whatever height is left. */
 #projects:not(.is-unpinned) .expanded-visual {
     max-height: min(48vh, 520px);
 }
@@ -198,8 +178,6 @@
     text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
 }
 
-/* Opaque, not a 45% wash: a wash lands wherever the shader behind it happens
-   to be, this holds one colour over any background. */
 .tech-inline {
     background: #672d2a;
     padding: 0 3px;
@@ -229,9 +207,6 @@
     text-decoration-color: var(--accent);
 }
 
-/* ── Progress ────────────────────────────────────────────────────────────
-   The pin is four viewport-heights long, so this is both the read-out and
-   the pointer/keyboard path through the track. */
 .projects-progress {
     position: relative;
     z-index: 2;
@@ -251,8 +226,6 @@
 
 .projects-progress-dot {
     display: block;
-    /* The dot is 8px but the hit area is 24px — a tap target this small
-       would otherwise fail the minimum comfortably. */
     width: 24px;
     height: 24px;
     padding: 8px;
@@ -286,10 +259,6 @@
     border-radius: 3px;
 }
 
-/* Snap targets. Zero-size and inert — they exist only to give the scroll
-   container something to align to at each project's resting offset, which
-   is what turns "somewhere near project 2" into "project 2, centred".
-   --snap-at is the offset in frames, set per marker in Projects.jsx. */
 .projects-snap {
     position: absolute;
     left: 0;
@@ -297,14 +266,9 @@
     height: 1px;
     top: calc(var(--snap-at, 0) * var(--frame, 100dvh));
     pointer-events: none;
-    /* Not visibility:hidden — a hidden box is not reliably treated as a
-       snap target. 1px with no paint is invisible enough. */
     scroll-snap-align: start;
 }
 
-/* ── Un-pinned ───────────────────────────────────────────────────────────
-   Touch and prefers-reduced-motion both stack the projects vertically
-   instead. Class-driven so the two conditions share one definition. */
 #projects.is-unpinned {
     min-height: auto;
     height: auto;
@@ -320,8 +284,6 @@
 #projects.is-unpinned .projects-interactive-list {
     flex-direction: column;
     min-height: 0;
-    /* The pin's transform is cleared on teardown, but be explicit: an
-       un-pinned track must never be offset. */
     transform: none;
 }
 
@@ -394,8 +356,6 @@
     }
 
     .full-description {
-        /* 1rem against an 18px root is 18px, which ran the blurb to nine
-           lines on a phone. */
         font-size: 0.86rem;
         line-height: 1.65;
         text-align: left;

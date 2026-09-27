@@ -1,16 +1,8 @@
-/* The footer lives at the bottom of this section now, so it is a full
-   frame like every other section rather than a frame minus a 49px band.
-   No padding below: the section's last child is the footer, and any
-   bottom padding becomes a band of nothing between the footer and the end
-   of the page. The footer's own padding is the end of the page. */
 #links-section {
   min-height: var(--frame);
   padding: 0 24px 0;
   display: flex;
   flex-direction: column;
-  /* flex-start, not space-between: space-between spread the three children
-     across the whole frame, which is the big empty band between the heading
-     and the link list. The grid below takes the slack instead. */
   justify-content: flex-start;
 }
 
@@ -25,8 +17,6 @@
   gap: 60px;
   align-items: center;
   width: 100%;
-  /* flex:1 already takes the slack; the auto margins on top of it were
-     re-centring the grid inside its own filled box. */
   margin: 0;
   padding: 12px 0;
   flex: 1;
@@ -44,7 +34,6 @@
   display: block;
 }
 
-/* ── Links directory ──────────────────────── */
 
 .links-list {
   display: flex;
@@ -103,8 +92,6 @@
 }
 
 .links-item:hover {
-  /* No background wash: on a near-black row a tinted fill is what reads as
-     a glow. The border brightening plus the slide carry the hover. */
   border-color: rgba(255, 255, 255, 0.35);
   color: var(--white);
   transform: translateX(4px);
@@ -132,9 +119,6 @@
 }
 
 .links-item.highlight:hover {
-  /* Brighter, not a different colour: the frame powers up within its own
-     gold. The corner brackets in .highlight's background-image survive
-     because that rule's background-color (transparent) is what applies. */
   border-color: #f5d08a;
   color: #e3b55b;
   transform: translateX(4px);
@@ -155,7 +139,6 @@
   color: #e3b55b;
 }
 
-/* ── Elsewhere pair (inline) ────────────────────── */
 
 .links-item-pair {
   display: flex;
@@ -176,7 +159,6 @@
   font-size: 1rem;
 }
 
-/* ── Form column ─────────────────────────── */
 
 .links-form-column {
   display: flex;
@@ -187,7 +169,6 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  /* Anchors the off-screen honeypot to the form rather than the page. */
   position: relative;
 }
 
@@ -229,7 +210,6 @@
   border-bottom-color: var(--accent);
 }
 
-/* Fix for Chrome autocomplete white background */
 .editorial-input:-webkit-autofill,
 .editorial-textarea:-webkit-autofill,
 .editorial-input:-webkit-autofill:hover, 
@@ -293,8 +273,6 @@
   box-shadow: none;
 }
 
-/* Honeypot. Off-screen rather than display:none — some bots skip fields they
-   can tell are hidden, and this one is only useful if they fill it in. */
 .editorial-botcheck {
   position: absolute;
   left: -9999px;
@@ -303,8 +281,6 @@
   overflow: hidden;
 }
 
-/* Holds its line whether or not there is a message, so announcing an outcome
-   does not shift the form under the pointer. */
 .editorial-form-status {
   min-height: 1.4em;
   font-family: var(--font-mono);
@@ -320,9 +296,6 @@
   }
 
   .links-section-grid {
-    /* minmax(0, 1fr): plain 1fr floors at min-content, so the longest
-       unbreakable string (the email address) widens the track past the
-       container and the whole page scrolls sideways. */
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
     margin: 16px 0;
@@ -330,20 +303,13 @@
 
   .links-item {
     padding: 14px 16px;
-    /* 1.05rem against an 18px root wrapped every label onto three lines. */
     font-size: 0.86rem;
   }
 
-  /* Side by side these are ~150px wide, which is narrow enough that
-     overflow-wrap below chops "leetcode" into "leetco / de". Full width
-     each, and nothing needs to break. */
   .links-item-pair {
     flex-direction: column;
   }
 
-  /* anywhere, not break-word: the email address is one unbreakable token
-     and would otherwise set the track's min-content width and push the
-     page sideways. Now that nothing else is cramped, only it breaks. */
   .links-item-name {
     min-width: 0;
     overflow-wrap: anywhere;

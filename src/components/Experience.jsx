@@ -34,16 +34,11 @@ const EXPERIENCES = [
 
 const f = (n) => Math.round(n * 10) / 10;
 
-// The line is intentionally anchored independently from the card edges.
-// This lets the curve follow the hand-drawn shape instead of using one
-// symmetric "gap" for both sides.
 const NODE_OFFSET_X = {
 	right: 150,
 	left: 110,
 };
 
-// Positive values move the timeline nodes down into the experience cards.
-// This keeps the lead-in beside the section heading instead of above it.
 const NODE_OFFSET_Y = {
 	right: 80,
 	left: 100,
@@ -68,8 +63,6 @@ function buildWrapPath(cardRects) {
 
 	let d = `M ${f(first.x)} ${f(first.y)} `;
 
-	// Horizontal lead-in beside the section heading, then a very smooth
-	// transition into a vertical tangent at the first node.
 	d +=
 		`C ${f(first.x + 95)} ${f(first.y)}, ` +
 		`${f(first.x)} ${f(first.y - 60)}, ` +
@@ -80,8 +73,6 @@ function buildWrapPath(cardRects) {
 		const b = marks[i + 1];
 		const dy = b.y - a.y;
 
-		// Keep the line almost vertical for most of the drop so it stays
-		// outside the first card, then make the sweep toward the next node.
 		const cp1_x = a.x;
 		const cp1_y = a.y + dy * 0.62;
 		const cp2_x = b.x - 280;
@@ -93,7 +84,6 @@ function buildWrapPath(cardRects) {
 			`${f(b.x)} ${f(b.y)} `;
 	}
 
-	// Continue the same tangent after the last node so the tail does not kink.
 	const last = marks[marks.length - 1];
 	const endX = last.x + LEAD_OUT_RIGHT;
 	const endY = last.y + LEAD_OUT_DOWN;
@@ -188,14 +178,10 @@ export default function Experience() {
 		};
 	}, []);
 
-	// drive the "draw itself in" stroke animation once geometry + visibility are ready
 	useEffect(() => {
 		const path = drawPathRef.current;
 		if (!path || !geom?.d || !visible) return;
 
-		// These are inline styles, so the reduced-motion block in the
-		// stylesheet cannot reach them — the line has to be told here to
-		// simply exist rather than draw itself in.
 		if (reducedMotion) {
 			path.style.transition = 'none';
 			path.style.strokeDasharray = 'none';
@@ -207,7 +193,6 @@ export default function Experience() {
 		path.style.transition = 'none';
 		path.style.strokeDasharray = `${len}`;
 		path.style.strokeDashoffset = `${len}`;
-		// force reflow so the transition below actually animates
 		void path.getBoundingClientRect();
 		path.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1)';
 		path.style.strokeDashoffset = '0';

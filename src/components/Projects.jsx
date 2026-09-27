@@ -6,8 +6,6 @@ import './Projects.css';
 const Balatro = lazy(() => import('./Balatro'));
 const VimArenaBackground = lazy(() => import('./VimArenaBackground'));
 
-// One index per project gives one background layer, so at most one of them is
-// ever at full opacity.
 const BACKGROUNDS = PROJECTS.map((project) => {
     const title = project.title.toLowerCase();
     if (title.includes('joqer') || title.includes('balatro')) return 'balatro';
@@ -15,13 +13,8 @@ const BACKGROUNDS = PROJECTS.map((project) => {
     return null;
 });
 
-// Must stay in step with --project-bg-fade in Projects.css. A background
-// keeps drawing for this long after it stops being the current one, so the
-// fade-out ends on a live frame instead of a frozen one.
 const BG_FADE_MS = 500;
 
-// One frame per project, split into a rest band (REST) at either end of a
-// travel window (TRAVEL); Projects.css parks its snap markers at each rest band.
 const REST = 0.25;
 const TRAVEL = 1 - REST * 2;
 
@@ -35,13 +28,8 @@ export default function Projects() {
     const isPinnedRef = useRef(false);
     const reducedMotion = useReducedMotion();
 
-    // Four viewport-heights of hijacked scroll is exactly what reduced motion
-    // asks you not to do, so the track un-pins into a plain vertical list —
-    // the same shape touch already gets.
     const unpinned = isNarrowScreen || reducedMotion;
 
-    // Read by the keyboard handler and the progress dots so they can convert a
-    // project index back into a scroll position.
     const geomRef = useRef({ frame: 0, nav: 0, sectionTop: 0, segs: 1 });
 
     useEffect(() => {
@@ -52,9 +40,6 @@ export default function Projects() {
         return () => mq.removeEventListener('change', sync);
     }, []);
 
-    // Vertical scroll drives horizontal travel through the projects.
-    // Geometry is cached and only re-measured on resize — reading
-    // offsetHeight/scrollWidth every frame forces a synchronous layout.
     useEffect(() => {
         if (unpinned) return;
 
@@ -84,9 +69,7 @@ export default function Projects() {
 
         const update = () => {
             raf = 0;
-            // One rect read per frame, shared by the progress maths and the pin test.
             const rect = section.getBoundingClientRect();
-            // Measured from the first centred position, not the section top: the middle projects would sit a fraction of a frame off-centre.
             const progress = frame > 0
                 ? Math.min(Math.max((nav - rect.top) / (segs * frame), 0), 1)
                 : 0;
@@ -96,16 +79,12 @@ export default function Projects() {
             const t = Math.min(Math.max((frac - REST) / TRAVEL, 0), 1);
             const eased = t * t * (3 - 2 * t);
             const x = ((idx + eased) / segs) * max;
-            // crossfade hands over once, at the slide midpoint; clamped to the last project, not the last segment
             const bgIndex = Math.min(eased < 0.5 ? idx : idx + 1, PROJECTS.length - 1);
 
-            // The backgrounds are viewport-fixed, so they also need to know
-            // the pin is on screen.
             const pinned = rect.top <= nav && rect.bottom > nav;
 
             track.style.transform = `translate3d(${-x}px, 0, 0)`;
 
-            // Publish the background the centred project is heading into.
             if (bgIndex !== currentIndexRef.current) {
                 currentIndexRef.current = bgIndex;
                 setCurrentIndex(bgIndex);
@@ -116,9 +95,6 @@ export default function Projects() {
             }
         };
 
-        // A layer four viewports wide is an expensive thing to keep
-        // resident for the whole page, so it is only asked for while the
-        // track is actually being moved.
         const markScrolling = () => {
             section.classList.add('is-scrolling');
             if (idle) clearTimeout(idle);
@@ -139,8 +115,6 @@ export default function Projects() {
         };
 
         measure();
-        // On a frame rather than inline, so the first publish of the
-        // centred project happens outside this effect's own body.
         raf = requestAnimationFrame(update);
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize);
@@ -154,11 +128,6 @@ export default function Projects() {
         };
     }, [unpinned]);
 
-    // Inverse of the mapping above: put project `i` at the middle of its
-    // rest band, which is also where its snap marker sits. Every project
-    // rests in the leading quarter of its own segment, except the last,
-    // which rests in the trailing quarter of the final segment where the
-    // track has run out of travel.
     const scrollToProject = useCallback((i) => {
         const { frame, nav, sectionTop, segs } = geomRef.current;
         if (!frame) return;
@@ -166,12 +135,9 @@ export default function Projects() {
         window.scrollTo({ top: raw * frame + sectionTop - nav, behavior: scrollBehavior() });
     }, []);
 
-    // The track was mouse-and-trackpad only: a keyboard user could not advance
-    // it at all. Arrow keys step through it while the pin is on screen.
     useEffect(() => {
         if (unpinned) return;
         const onKey = (e) => {
-            // The command palette handles its own arrows and marks them handled.
             if (e.defaultPrevented || !isPinnedRef.current) return;
             if (e.metaKey || e.ctrlKey || e.altKey) return;
             const el = e.target;
@@ -192,8 +158,6 @@ export default function Projects() {
         return () => window.removeEventListener('keydown', onKey);
     }, [unpinned, scrollToProject]);
 
-    // The backgrounds only exist on wide screens with motion allowed, and only
-    // while the pin is actually on screen.
     const showShader = !unpinned;
     const pinned = showShader && isPinned;
     const currentBg = BACKGROUNDS[currentIndex];
@@ -206,7 +170,6 @@ export default function Projects() {
             style={{ '--project-count': PROJECTS.length }}
         >
             <div className="projects-pin">
-                {/* One fixed background layer per project; only the layer the centred project asks for is at full opacity, and the one it replaces may still be dissolving underneath — that is the crossfade. */}
                 {showShader && (
                     <>
                         <Suspense fallback={null}>
@@ -259,8 +222,6 @@ export default function Projects() {
                                                 className="expanded-image"
                                                 src={project.video}
                                                 poster={project.image}
-                                                // Reduced motion gets the poster and a control to
-                                                // start it themselves.
                                                 autoPlay={!reducedMotion}
                                                 loop
                                                 muted
@@ -301,7 +262,7 @@ export default function Projects() {
                     ))}
                 </div>
 
-                {/* How far through the pin you are, doubling as the pointer-accessible way through the track. */}
+                {}
                 {!unpinned && (
                     <nav className="projects-progress" aria-label="Projects">
                         <ol className="projects-progress-dots">
@@ -322,7 +283,6 @@ export default function Projects() {
                 )}
             </div>
 
-            {/* One snap point per project, in the section's own scroll length — the pin must not carry the alignment, or one gesture would swallow the whole track. */}
             {!unpinned &&
                 PROJECTS.map((project, i) => (
                     <div
