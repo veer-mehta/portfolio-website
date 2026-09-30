@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
-import { scrollBehavior } from "../hooks/useReducedMotion";
 import "./Navbar.css";
 
 const MENU_ITEMS = [
@@ -87,7 +86,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 			const el = document.getElementById(id);
 			if (el) {
 				const timer = setTimeout(() => {
-					el.scrollIntoView({ behavior: scrollBehavior() });
+					el.scrollIntoView({ behavior: "smooth" });
 				}, 150);
 				return () => clearTimeout(timer);
 			}
@@ -185,13 +184,13 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 			return;
 		}
 		if (item.id === "home") {
-			window.scrollTo({ top: 0, behavior: scrollBehavior() });
+			window.scrollTo({ top: 0, behavior: "smooth" });
 			navigate("/", { replace: true });
 			return;
 		}
 		const el = document.getElementById(item.sectionId);
 		if (el) {
-			el.scrollIntoView({ behavior: scrollBehavior() });
+			el.scrollIntoView({ behavior: "smooth" });
 			window.history.pushState(null, "", `/#${item.sectionId}`);
 			setActiveSection(item.id);
 		}
@@ -201,7 +200,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 		e.preventDefault();
 		setMenuOpen(false);
 		if (isHome) {
-			window.scrollTo({ top: 0, behavior: scrollBehavior() });
+			window.scrollTo({ top: 0, behavior: "smooth" });
 			navigate("/", { replace: true });
 		} else {
 			navigate("/");

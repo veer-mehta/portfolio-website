@@ -227,13 +227,6 @@
 	color: #0a0e0c;
 }
 
-@media (prefers-reduced-motion: reduce) {
-	.skill-card:hover,
-	.skill-card:focus-visible {
-		transform: none;
-	}
-}
-
 @media (max-width: 768px) {
 	#skills .section-header-row {
 		padding-inline: 20px;

@@ -316,39 +316,6 @@
   text-shadow: 0 0 8px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .exp-line-pulse {
-    display: none;
-  }
-
-  .exp-line-draw {
-    transition: none;
-    stroke-dasharray: none;
-    stroke-dashoffset: 0;
-  }
-
-  .exp-node {
-    transition: none;
-    opacity: 1;
-    transform: none;
-    animation: none !important;
-  }
-
-  .exp-node-ring {
-    display: none;
-  }
-
-  .exp-card {
-    transition: none;
-    opacity: 1;
-    transform: none;
-  }
-
-  .exp-tech {
-    animation: none !important;
-  }
-}
-
 @media (max-width: 768px) {
   .exp-timeline {
     margin-top: 16px;

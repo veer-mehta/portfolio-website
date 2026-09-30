@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
 import { CONTACT_EMAIL, useCopyEmail } from "../hooks/useCopyEmail";
-import { useReducedMotion } from "../hooks/useReducedMotion";
 import GameOfLife from "./GameOfLife";
 import "./Hero.css";
 
@@ -18,14 +17,10 @@ export default function Hero() {
 	const [loaded, setLoaded] = useState(false);
 	const [pillText, setPillText] = useState(DEFAULT_TEXT);
 	const [copyState, copyEmail] = useCopyEmail();
-	const reducedMotion = useReducedMotion();
 
 	const pillTextRef = useRef(DEFAULT_TEXT);
 	const animIntervalRef = useRef(null);
 	const resetTimerRef = useRef(null);
-	const reducedMotionRef = useRef(reducedMotion);
-
-	useEffect(() => { reducedMotionRef.current = reducedMotion; }, [reducedMotion]);
 
 	useEffect(() => {
 		const timer = setTimeout(() => setLoaded(true), 500);
@@ -34,12 +29,6 @@ export default function Hero() {
 
 	const runScramble = useCallback((targetText) => {
 		clearInterval(animIntervalRef.current);
-
-		if (reducedMotionRef.current) {
-			setPillText(targetText);
-			pillTextRef.current = targetText;
-			return;
-		}
 
 		const fromText = pillTextRef.current;
 		const maxLen = Math.max(fromText.length, targetText.length);

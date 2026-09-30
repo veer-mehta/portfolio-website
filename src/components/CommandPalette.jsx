@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { scrollBehavior } from '../hooks/useReducedMotion';
 import './CommandPalette.css';
 
 const COMMANDS = [
@@ -96,7 +95,7 @@ export default function CommandPalette({ open, onClose }) {
   const run = useCallback((cmd) => {
     if (!cmd) return;
     if (cmd.type === 'nav') {
-      document.getElementById(cmd.target)?.scrollIntoView({ behavior: scrollBehavior() });
+      document.getElementById(cmd.target)?.scrollIntoView({ behavior: 'smooth' });
       onClose();
     } else if (cmd.type === 'url') {
       window.open(cmd.href, '_blank', 'noopener');

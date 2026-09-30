@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 import './Experience.css';
 
 const EXPERIENCES = [
@@ -103,7 +102,6 @@ export default function Experience() {
 	const [visible, setVisible] = useState(false);
 	const [geom, setGeom] = useState(null);
 	const [, setIsMobile] = useState(false);
-	const reducedMotion = useReducedMotion();
 
 	useEffect(() => {
 		const el = timelineRef.current;
@@ -182,13 +180,6 @@ export default function Experience() {
 		const path = drawPathRef.current;
 		if (!path || !geom?.d || !visible) return;
 
-		if (reducedMotion) {
-			path.style.transition = 'none';
-			path.style.strokeDasharray = 'none';
-			path.style.strokeDashoffset = '0';
-			return;
-		}
-
 		const len = path.getTotalLength();
 		path.style.transition = 'none';
 		path.style.strokeDasharray = `${len}`;
@@ -196,7 +187,7 @@ export default function Experience() {
 		void path.getBoundingClientRect();
 		path.style.transition = 'stroke-dashoffset 1.6s cubic-bezier(0.22, 1, 0.36, 1)';
 		path.style.strokeDashoffset = '0';
-	}, [geom, visible, reducedMotion]);
+	}, [geom, visible]);
 
 	const marks = geom?.marks ?? [];
 	const mainD = geom?.d ?? '';

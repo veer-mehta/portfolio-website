@@ -1,6 +1,5 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { PROJECTS } from '../data/projects';
-import { scrollBehavior, useReducedMotion } from '../hooks/useReducedMotion';
 import './Projects.css';
 
 const Balatro = lazy(() => import('./Balatro'));
@@ -15,6 +14,16 @@ const BACKGROUNDS = PROJECTS.map((project) => {
 
 const BG_FADE_MS = 500;
 
+class BackgroundBoundary extends Component {
+    state = { failed: false };
+    static getDerivedStateFromError() {
+        return { failed: true };
+    }
+    render() {
+        return this.state.failed ? null : this.props.children;
+    }
+}
+
 const REST = 0.25;
 const TRAVEL = 1 - REST * 2;
 
@@ -26,9 +35,8 @@ export default function Projects() {
     const [isNarrowScreen, setIsNarrowScreen] = useState(false);
     const currentIndexRef = useRef(0);
     const isPinnedRef = useRef(false);
-    const reducedMotion = useReducedMotion();
 
-    const unpinned = isNarrowScreen || reducedMotion;
+    const unpinned = isNarrowScreen;
 
     const geomRef = useRef({ frame: 0, nav: 0, sectionTop: 0, segs: 1 });
 
@@ -132,7 +140,7 @@ export default function Projects() {
         const { frame, nav, sectionTop, segs } = geomRef.current;
         if (!frame) return;
         const raw = i >= segs ? segs - REST / 2 : i + REST / 2;
-        window.scrollTo({ top: raw * frame + sectionTop - nav, behavior: scrollBehavior() });
+        window.scrollTo({ top: raw * frame + sectionTop - nav, behavior: 'smooth' });
     }, []);
 
     useEffect(() => {
@@ -172,6 +180,7 @@ export default function Projects() {
             <div className="projects-pin">
                 {showShader && (
                     <>
+                        <BackgroundBoundary>
                         <Suspense fallback={null}>
                             <div className={`project-balatro-fixed-bg ${pinned && currentBg === 'balatro' ? 'is-visible' : ''}`}>
                                 <Balatro
@@ -190,6 +199,7 @@ export default function Projects() {
                                 />
                             </div>
                         </Suspense>
+                        </BackgroundBoundary>
                     </>
                 )}
 
@@ -222,11 +232,10 @@ export default function Projects() {
                                                 className="expanded-image"
                                                 src={project.video}
                                                 poster={project.image}
-                                                autoPlay={!reducedMotion}
+                                                autoPlay
                                                 loop
                                                 muted
                                                 playsInline
-                                                controls={reducedMotion}
                                                 preload="metadata"
                                                 aria-label={`${project.title} preview`}
                                             />

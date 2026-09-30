@@ -73,8 +73,8 @@ export default function VimArenaBackground({ active = true, fadeMs = 500 }) {
 		};
 
 		const syncSize = () => {
-			width = window.innerWidth;
-			height = window.innerHeight;
+			width = canvas.clientWidth || window.innerWidth;
+			height = canvas.clientHeight || window.innerHeight;
 			canvas.width = width;
 			canvas.height = height;
 		};

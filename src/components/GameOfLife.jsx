@@ -1,5 +1,4 @@
 import { useRef, useEffect } from 'react';
-import { useReducedMotion } from '../hooks/useReducedMotion';
 
 const CELL_SIZE = 10;
 const BG = '#0a0e0c';
@@ -59,7 +58,6 @@ function stepLife(life, doom, cols, rows) {
 
 export default function GameOfLife({ clearSelector = '[data-life-clear]' }) {
   const canvasRef = useRef(null);
-  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -227,21 +225,6 @@ export default function GameOfLife({ clearSelector = '[data-life-clear]' }) {
     };
     window.addEventListener('vm:life-reseed', handleReseed);
 
-    if (reducedMotion) {
-      paint();
-      const onResizeStill = () => { remeasure(); display.set(life); paint(); };
-      window.addEventListener('resize', onResizeStill);
-      return () => {
-        observer.disconnect();
-        contentObserver?.disconnect();
-        clearTimeout(settle1);
-        clearTimeout(settle2);
-        window.removeEventListener('resize', remeasure);
-        window.removeEventListener('resize', onResizeStill);
-        window.removeEventListener('vm:life-reseed', handleReseed);
-      };
-    }
-
     window.addEventListener('mousemove', handlePointerMove, { passive: true });
     window.addEventListener('touchmove', handlePointerMove, { passive: true });
 
@@ -276,7 +259,7 @@ export default function GameOfLife({ clearSelector = '[data-life-clear]' }) {
       window.removeEventListener('mousemove', handlePointerMove);
       window.removeEventListener('touchmove', handlePointerMove);
     };
-  }, [reducedMotion, clearSelector]);
+  }, [clearSelector]);
 
   return (
     <canvas

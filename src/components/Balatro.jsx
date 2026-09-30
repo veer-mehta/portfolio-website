@@ -1,5 +1,5 @@
 import { Renderer, Program, Mesh, Triangle } from 'ogl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './Balatro.css';
 
 function hexToVec4(hex) {
@@ -117,6 +117,7 @@ export default function Balatro({
   const engineRef = useRef(null);
   const activeRef = useRef(active);
   const fadeRef = useRef(fadeMs);
+  const [generation, setGeneration] = useState(0);
   useEffect(() => { activeRef.current = active; }, [active]);
   useEffect(() => { fadeRef.current = fadeMs; }, [fadeMs]);
 
@@ -124,12 +125,18 @@ export default function Balatro({
     const container = containerRef.current;
     if (!container) return;
 
-    const renderer = new Renderer({
-      alpha: false,
-      premultipliedAlpha: false,
-      dpr: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
-    });
+    let renderer;
+    try {
+      renderer = new Renderer({
+        alpha: false,
+        premultipliedAlpha: false,
+        dpr: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
+      });
+    } catch {
+      return;
+    }
     const gl = renderer.gl;
+    if (!gl || gl.isContextLost()) return;
     gl.clearColor(0, 0, 0, 1);
 
     let program;
@@ -224,7 +231,20 @@ export default function Balatro({
       }
     }
 
+    function handleContextLost(e) {
+      e.preventDefault();
+      clearTimeout(releaseId);
+      stop();
+      engineRef.current = null;
+    }
+
+    function handleContextRestored() {
+      setGeneration((g) => g + 1);
+    }
+
     engineRef.current = setRunning;
+    gl.canvas.addEventListener('webglcontextlost', handleContextLost);
+    gl.canvas.addEventListener('webglcontextrestored', handleContextRestored);
     container.appendChild(gl.canvas);
     setRunning(activeRef.current);
 
@@ -234,12 +254,14 @@ export default function Balatro({
       engineRef.current = null;
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
+      gl.canvas.removeEventListener('webglcontextlost', handleContextLost);
+      gl.canvas.removeEventListener('webglcontextrestored', handleContextRestored);
       if (gl.canvas && gl.canvas.parentNode === container) {
         container.removeChild(gl.canvas);
       }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [color1, color2, color3]);
+  }, [color1, color2, color3, generation]);
 
   useEffect(() => {
     if (engineRef.current) engineRef.current(active);
