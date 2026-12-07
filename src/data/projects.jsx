@@ -57,10 +57,10 @@ export const PROJECTS = [
 		title: 'Drivenet',
 		type: 'Security / Storage',
 		summary: 'Encrypted, block-split storage across several Google Drive accounts, as a web app and a CLI sharing one vault.',
-		stats: [{ value: 'AES-256', label: 'per-file keys' }, { value: '2', label: 'clients, web + cli' }, { value: '0', label: 'servers of its own' }],
-		fullDesc: <>Splits files into encrypted blocks across several <span className="tech-inline">Google Drive</span> accounts, so they work as one private drive. Each file gets its own <span className="tech-inline">AES-256-GCM</span> key, and the web app runs the CLI's <span className="tech-inline">Python</span> engine through <span className="tech-inline">Pyodide</span>. There is no backend: it runs in your browser and talks only to Google.</>,
+		stats: [{ value: 'AES-256', label: 'per-file keys' }, { value: '2', label: 'clients, web + cli' }, { value: '100%', label: 'runs in your browser' }],
+		fullDesc: <>Splits files into encrypted blocks across several <span className="tech-inline">Google Drive</span> accounts, so they work as one private drive. Each file gets its own <span className="tech-inline">AES-256-GCM</span> key, and the web app runs the CLI's <span className="tech-inline">Python</span> engine through <span className="tech-inline">Pyodide</span>. Everything runs in your browser and talks only to Google, so there is no backend to host or trust.</>,
 		github: 'https://github.com/veer-mehta/drivenet',
-		demo: null,
+		demo: 'https://drivenet.veermehta.dev',
 		image: '/assets/drivenet.webp',
 	},
 	{
