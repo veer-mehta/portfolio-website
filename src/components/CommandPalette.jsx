@@ -12,6 +12,7 @@ const COMMANDS = [
   { command: 'open leetcode', type: 'url', href: 'https://leetcode.com/u/viirmehta' },
   { command: 'open itch.io', type: 'url', href: 'https://viirmehta.itch.io' },
   { command: 'reseed life', type: 'event', event: 'vm:life-reseed' },
+  { command: 'help keys', type: 'print', text: 'j / k next or previous section · h / l previous or next project · gg / G top or bottom · / or ctrl+k this palette' },
   { command: 'whoareyou', type: 'print', text: 'Veer Mehta, backend software developer, Linux tinkerer, game builder.' },
   { command: 'clear', type: 'clear' },
 ];

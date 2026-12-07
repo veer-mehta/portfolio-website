@@ -1,3 +1,27 @@
+@font-face {
+	font-family: 'Fraunces';
+	font-style: normal;
+	font-weight: 700;
+	font-display: swap;
+	src: url('/fonts/fraunces-700.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Martian Mono';
+	font-style: normal;
+	font-weight: 100 800;
+	font-display: swap;
+	src: url('/fonts/martian-mono.woff2') format('woff2');
+}
+
+@font-face {
+	font-family: 'Press Start 2P';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/press-start-2p.woff2') format('woff2');
+}
+
 :root {
 	--white: #ffffff;
 	--grey: #8a8a8a;
@@ -25,13 +49,27 @@
 	--accent: #5ec8ff;
 }
 
-#projects {
-	--accent: #d9534f;
+#hero-section,
+#skills {
+	--accent: var(--green);
 }
 
+#projects {
+	--accent: #d9534f;
+	--accent-2: #7a2a3a;
+}
+
+#projects[data-track="games"] {
+	--accent: #f5c542;
+	--accent-2: #7a4a12;
+}
+
+/* The last section flips the scheme: the accent is white, and the usual white text becomes warm stone. */
 #links-section,
 .footer {
-	--accent: #ffb454;
+	--accent: #ffffff;
+	--white: #b5aea4;
+	--text: #a39c92;
 }
 
 *,
@@ -173,6 +211,12 @@ h4 {
 		scroll-snap-align: start;
 		height: var(--frame);
 		min-height: 0;
+	}
+
+	/* Experience grows past one frame when its content doesn't fit on short screens. */
+	html:has(#projects) #experience {
+		height: auto;
+		min-height: var(--frame);
 	}
 
 	html:has(#projects) #projects:not(.is-unpinned) {

@@ -63,7 +63,7 @@
 }
 
 .links-item.highlight .links-item-name strong {
-  color: #e3b55b;
+  color: var(--accent);
 }
 
 .links-item:hover .links-item-name strong {
@@ -88,7 +88,7 @@
 }
 
 .links-item.highlight .links-item-icon {
-  color: #e3b55b;
+  color: var(--accent);
 }
 
 .links-item:hover {
@@ -98,14 +98,14 @@
 }
 
 .links-item.highlight {
-  border: 3px solid #e3b55b;
-  color: #e3b55b;
+  border: 3px solid var(--accent);
+  color: var(--accent);
   background-color: transparent;
   background-image:
-    linear-gradient(#e3b55b, #e3b55b),
-    linear-gradient(#e3b55b, #e3b55b),
-    linear-gradient(#e3b55b, #e3b55b),
-    linear-gradient(#e3b55b, #e3b55b);
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent)),
+    linear-gradient(var(--accent), var(--accent));
   background-size: 6px 6px;
   background-position: left top, right top, left bottom, right bottom;
   background-repeat: no-repeat;
@@ -119,8 +119,8 @@
 }
 
 .links-item.highlight:hover {
-  border-color: #f5d08a;
-  color: #e3b55b;
+  border-color: color-mix(in srgb, var(--accent) 70%, var(--white));
+  color: var(--accent);
   transform: translateX(4px);
 }
 
@@ -136,7 +136,7 @@
 }
 
 .links-item.highlight:hover .links-item-arrow {
-  color: #e3b55b;
+  color: var(--accent);
 }
 
 

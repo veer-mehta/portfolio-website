@@ -148,6 +148,11 @@
   padding-top: 20px;
 }
 
+/* Room for the timeline to cross between cards without touching either. */
+.exp-entry + .exp-entry {
+  margin-top: clamp(12px, 3vh, 48px);
+}
+
 .exp-entry.side-right {
   margin-left: auto;
   margin-right: 0;

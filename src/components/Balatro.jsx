@@ -106,9 +106,16 @@ void main() {
 }
 `;
 
+// The swirl colours come from the --accent / --accent-2 of the section the shader sits in.
+function applyTheme(program, el) {
+  const style = getComputedStyle(el);
+  const color1 = style.getPropertyValue('--accent').trim();
+  const color2 = style.getPropertyValue('--accent-2').trim();
+  if (color1) program.uniforms.uColor1.value = hexToVec4(color1);
+  if (color2) program.uniforms.uColor2.value = hexToVec4(color2);
+}
+
 export default function Balatro({
-  color1 = '#d9534f',
-  color2 = '#1B4A73',
   color3 = '#0a0e0c',
   active = true,
   fadeMs = 500
@@ -117,6 +124,7 @@ export default function Balatro({
   const engineRef = useRef(null);
   const activeRef = useRef(active);
   const fadeRef = useRef(fadeMs);
+  const programRef = useRef(null);
   const [generation, setGeneration] = useState(0);
   useEffect(() => { activeRef.current = active; }, [active]);
   useEffect(() => { fadeRef.current = fadeMs; }, [fadeMs]);
@@ -130,7 +138,8 @@ export default function Balatro({
       renderer = new Renderer({
         alpha: false,
         premultipliedAlpha: false,
-        dpr: Math.min(typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1, 2)
+        // The shader is pixelated by design, so rendering above 1x only costs GPU time.
+        dpr: 1
       });
     } catch {
       return;
@@ -161,8 +170,8 @@ export default function Balatro({
         uSpinRotation: { value: -2.0 },
         uSpinSpeed: { value: 7.0 },
         uOffset: { value: [0.0, 0.0] },
-        uColor1: { value: hexToVec4(color1) },
-        uColor2: { value: hexToVec4(color2) },
+        uColor1: { value: hexToVec4('#d9534f') },
+        uColor2: { value: hexToVec4('#1B4A73') },
         uColor3: { value: hexToVec4(color3) },
         uContrast: { value: 3.5 },
         uLighting: { value: 0.4 },
@@ -242,6 +251,8 @@ export default function Balatro({
       setGeneration((g) => g + 1);
     }
 
+    applyTheme(program, container);
+    programRef.current = program;
     engineRef.current = setRunning;
     gl.canvas.addEventListener('webglcontextlost', handleContextLost);
     gl.canvas.addEventListener('webglcontextrestored', handleContextRestored);
@@ -252,6 +263,7 @@ export default function Balatro({
       clearTimeout(releaseId);
       stop();
       engineRef.current = null;
+      programRef.current = null;
       window.removeEventListener('resize', resize);
       window.removeEventListener('mousemove', handleMouseMove);
       gl.canvas.removeEventListener('webglcontextlost', handleContextLost);
@@ -261,11 +273,13 @@ export default function Balatro({
       }
       gl.getExtension('WEBGL_lose_context')?.loseContext();
     };
-  }, [color1, color2, color3, generation]);
+  }, [color3, generation]);
 
+  // Re-read the theme on each activation so a track switch recolours without rebuilding the WebGL context.
   useEffect(() => {
+    if (active && programRef.current && containerRef.current) applyTheme(programRef.current, containerRef.current);
     if (engineRef.current) engineRef.current(active);
-  }, [active]);
+  }, [active, generation]);
 
   return <div ref={containerRef} className="balatro-container" />;
 }

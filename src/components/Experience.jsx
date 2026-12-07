@@ -4,7 +4,7 @@ import './Experience.css';
 const EXPERIENCES = [
 	{
 		year: "'26",
-		period: "may — present",
+		period: "may — dec",
 		role: "Software Developer Intern",
 		company: "GreyCube Technologies",
 		location: "Ahmedabad",
@@ -33,35 +33,48 @@ const EXPERIENCES = [
 
 const f = (n) => Math.round(n * 10) / 10;
 
-const NODE_OFFSET_X = {
-	right: 150,
-	left: 110,
-};
+// Distance between a node and the text of its card: right cards get their node on the left
+// (room for the '26 loop), left cards on the right.
+const NODE_GAP = { right: 90, left: 44 };
+const CORNER = 48;
+const CORNER_CLEARANCE = 12;
+const BULLET_MARKER = 20;
+const LEAD_OUT = 260;
 
-const NODE_OFFSET_Y = {
-	right: 80,
-	left: 100,
-};
+function textBounds(card) {
+	const rects = [];
+	const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+	while (walker.nextNode()) {
+		if (!walker.currentNode.textContent.trim()) continue;
+		const range = document.createRange();
+		range.selectNodeContents(walker.currentNode);
+		rects.push(...range.getClientRects());
+	}
+	for (const li of card.querySelectorAll('.exp-bullet')) {
+		const r = li.getBoundingClientRect();
+		rects.push({ left: r.left - BULLET_MARKER, right: r.left, top: r.top, bottom: r.bottom });
+	}
+	return {
+		left: Math.min(...rects.map((r) => r.left)),
+		right: Math.max(...rects.map((r) => r.right)),
+		top: Math.min(...rects.map((r) => r.top)),
+		bottom: Math.max(...rects.map((r) => r.bottom)),
+	};
+}
 
-const LEAD_OUT_DOWN = 300;
-const LEAD_OUT_RIGHT = 200;
+// Each card is stacked below the previous one, so the line runs down beside a card, crosses
+// in the gap between two cards, and runs down beside the next. It never enters a text box.
+function buildWrapPath(cards) {
+	if (cards.length === 0) return { d: '', marks: [] };
 
-function buildWrapPath(cardRects) {
-	if (cardRects.length === 0) return { d: '', marks: [] };
-
-	const marks = cardRects.map((r) => ({
-		x:
-			r.side === 'right'
-				? r.left - NODE_OFFSET_X.right
-				: r.right - NODE_OFFSET_X.left,
-		y: r.top + NODE_OFFSET_Y[r.side],
-		side: r.side,
+	const marks = cards.map((c) => ({
+		x: c.side === 'right' ? c.left - NODE_GAP.right : c.right + NODE_GAP.left,
+		y: c.roleY,
+		side: c.side,
 	}));
 
 	const first = marks[0];
-
 	let d = `M ${f(first.x)} ${f(first.y)} `;
-
 	d +=
 		`C ${f(first.x + 95)} ${f(first.y)}, ` +
 		`${f(first.x)} ${f(first.y - 60)}, ` +
@@ -70,27 +83,26 @@ function buildWrapPath(cardRects) {
 	for (let i = 0; i < marks.length - 1; i++) {
 		const a = marks[i];
 		const b = marks[i + 1];
-		const dy = b.y - a.y;
-
-		const cp1_x = a.x;
-		const cp1_y = a.y + dy * 0.62;
-		const cp2_x = b.x - 280;
-		const cp2_y = b.y - 50;
+		const gapY = (cards[i].bottom + cards[i + 1].top) / 2;
+		const dir = Math.sign(b.x - a.x) || 1;
+		const half = Math.abs(b.x - a.x) / 2;
+		const r1 = Math.max(0, Math.min(CORNER, gapY - a.y, half, NODE_GAP[a.side] - CORNER_CLEARANCE));
+		const r2 = Math.max(0, Math.min(CORNER, b.y - gapY, half, NODE_GAP[b.side] - CORNER_CLEARANCE));
 
 		d +=
-			`C ${f(cp1_x)} ${f(cp1_y)}, ` +
-			`${f(cp2_x)} ${f(cp2_y)}, ` +
-			`${f(b.x)} ${f(b.y)} `;
+			`L ${f(a.x)} ${f(gapY - r1)} ` +
+			`C ${f(a.x)} ${f(gapY - r1 * 0.45)}, ${f(a.x + dir * r1 * 0.45)} ${f(gapY)}, ${f(a.x + dir * r1)} ${f(gapY)} ` +
+			`L ${f(b.x - dir * r2)} ${f(gapY)} ` +
+			`C ${f(b.x - dir * r2 * 0.45)} ${f(gapY)}, ${f(b.x)} ${f(gapY + r2 * 0.45)}, ${f(b.x)} ${f(gapY + r2)} ` +
+			`L ${f(b.x)} ${f(b.y)} `;
 	}
 
 	const last = marks[marks.length - 1];
-	const endX = last.x + LEAD_OUT_RIGHT;
-	const endY = last.y + LEAD_OUT_DOWN;
-
+	const drift = last.side === 'left' ? 1 : -1;
 	d +=
-		`C ${f(last.x + 160)} ${f(last.y + 50)}, ` +
-		`${f(endX - 10)} ${f(last.y + LEAD_OUT_DOWN * 0.68)}, ` +
-		`${f(endX)} ${f(endY)} `;
+		`C ${f(last.x)} ${f(last.y + LEAD_OUT * 0.5)}, ` +
+		`${f(last.x + drift * 30)} ${f(last.y + LEAD_OUT * 0.8)}, ` +
+		`${f(last.x + drift * 50)} ${f(last.y + LEAD_OUT)} `;
 
 	return { d: d.trim(), marks };
 }
@@ -140,17 +152,26 @@ export default function Experience() {
 				const rect = tl.getBoundingClientRect();
 				if (!rect.width) return;
 
-				const cardRects = entryEls.map((el, i) => {
-					const r = el.getBoundingClientRect();
+				// Cards fade in with a transform, so read text bounds relative to the card's own
+				// box and place that box by its untransformed offsets.
+				const cards = entryEls.map((el, i) => {
+					const card = el.querySelector('.exp-card');
+					const cardRect = card.getBoundingClientRect();
+					const x0 = el.offsetLeft + card.offsetLeft - cardRect.left;
+					const y0 = el.offsetTop + card.offsetTop - cardRect.top;
+					const text = textBounds(card);
+					const role = el.querySelector('.exp-role').getBoundingClientRect();
 					return {
 						side: EXPERIENCES[i].side,
-						top: r.top - rect.top,
-						left: r.left - rect.left,
-						right: r.right - rect.left,
+						left: text.left + x0,
+						right: text.right + x0,
+						top: text.top + y0,
+						bottom: text.bottom + y0,
+						roleY: role.top + role.height / 2 + y0,
 					};
 				});
 
-				const next = buildWrapPath(cardRects);
+				const next = buildWrapPath(cards);
 				if (next.d !== lastPathRef.current) {
 					lastPathRef.current = next.d;
 					setGeom(next);
@@ -254,10 +275,10 @@ export default function Experience() {
 									r={6.5}
 								/>
 								<text
-									x={i === 0 ? mark.x - 13 : mark.x}
-									y={i === 0 ? mark.y : mark.y - 16}
-									textAnchor={i === 0 ? 'end' : 'middle'}
-									dominantBaseline={i === 0 ? 'central' : 'auto'}
+									x={mark.side === 'right' ? mark.x - 13 : mark.x + 13}
+									y={mark.y}
+									textAnchor={mark.side === 'right' ? 'end' : 'start'}
+									dominantBaseline="central"
 									className="exp-node-year"
 								>
 									{EXPERIENCES[i].year}

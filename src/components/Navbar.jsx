@@ -18,10 +18,9 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 	const [scrolled, setScrolled] = useState(false);
 	const linkRefs = useRef({});
 	const navRef = useRef(null);
-	const accentCacheRef = useRef({});
 	const [underline, setUnderline] = useState({ left: 0, top: 0, width: 0 });
 
-	const isHome = location.pathname === "/";
+	const isHome = location.pathname === "/" || location.pathname.startsWith("/projects/");
 
 	const [navKey, setNavKey] = useState(location.key);
 	if (location.key !== navKey) {
@@ -32,17 +31,13 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 	useEffect(() => {
 		const item = MENU_ITEMS.find((i) => i.id === activeSection);
 		if (!item) return;
-		let accent = accentCacheRef.current[item.sectionId];
-		if (!accent) {
-			const el = document.getElementById(item.sectionId);
-			accent = el ? getComputedStyle(el).getPropertyValue("--accent").trim() : "";
-			if (accent) accentCacheRef.current[item.sectionId] = accent;
-		}
+		const el = document.getElementById(item.sectionId);
+		const accent = el ? getComputedStyle(el).getPropertyValue("--accent").trim() : "";
 		if (accent) {
 			navRef.current?.style.setProperty("--accent", accent);
 			document.documentElement.style.setProperty("--accent", accent);
 		}
-	}, [activeSection]);
+	}, [activeSection, location.pathname]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -175,6 +170,47 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 			if (raf) cancelAnimationFrame(raf);
 		};
 	}, [isHome]);
+
+	useEffect(() => {
+		if (!isHome) return;
+		let lastG = 0;
+		const onKey = (e) => {
+			if (paletteOpen || e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
+			const t = e.target;
+			if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable) return;
+
+			if (e.key === "G") {
+				e.preventDefault();
+				window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+				return;
+			}
+			if (e.key === "g") {
+				const now = e.timeStamp;
+				if (now - lastG < 500) {
+					e.preventDefault();
+					lastG = 0;
+					window.scrollTo({ top: 0, behavior: "smooth" });
+				} else {
+					lastG = now;
+				}
+				return;
+			}
+			if (e.key !== "j" && e.key !== "k") return;
+
+			const nav = navRef.current?.offsetHeight ?? 0;
+			const tops = MENU_ITEMS.map((item) => document.getElementById(item.sectionId))
+				.filter(Boolean)
+				.map((el) => ({ el, top: el.getBoundingClientRect().top - nav }));
+			const target = e.key === "j"
+				? tops.find((s) => s.top > 2)
+				: tops.findLast((s) => s.top < -2);
+			if (!target) return;
+			e.preventDefault();
+			target.el.scrollIntoView({ behavior: "smooth" });
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [isHome, paletteOpen]);
 
 	const handleNavClick = (item, e) => {
 		e.preventDefault();

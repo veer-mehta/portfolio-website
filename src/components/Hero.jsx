@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaCode, FaGamepad, FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
 import { CONTACT_EMAIL, useCopyEmail } from "../hooks/useCopyEmail";
 import GameOfLife from "./GameOfLife";
 import "./Hero.css";
@@ -113,8 +114,12 @@ export default function Hero() {
 
 					<div className="hero-console" aria-label="Quick profile">
 						<div className="console-cell" data-life-clear>
-							<span>interests</span>
-							<strong>backend, linux, systems dev</strong>
+							<span>now</span>
+							<strong>swe intern @ greycube, till dec 2026</strong>
+						</div>
+						<div className="console-cell" data-life-clear>
+							<span>open to</span>
+							<strong>backend &amp; game dev roles</strong>
 						</div>
 						<div className="console-cell" data-life-clear>
 							<span>stack</span>
@@ -127,11 +132,17 @@ export default function Hero() {
 					</div>
 
 					<div className="hero-actions" data-life-clear>
+						<Link to="/projects/software" className="hero-action primary">
+							<FaCode /> software projects
+						</Link>
+						<Link to="/projects/games" className="hero-action primary">
+							<FaGamepad /> game projects
+						</Link>
 						<a
 							href="https://github.com/veer-mehta"
 							target="_blank"
 							rel="noopener noreferrer"
-							className="hero-action primary"
+							className="hero-action"
 						>
 							<FaGithub /> github
 						</a>

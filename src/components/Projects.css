@@ -22,6 +22,81 @@
     flex-direction: column;
 }
 
+#projects .projects-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.projects-tabs {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 28px;
+}
+
+/* Styled like the navbar links: mono, lowercase, accent + underline when current. */
+.projects-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 0;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: lowercase;
+    text-decoration: none;
+    color: #c2c2c2;
+    /* Dark halo keeps the tabs legible over the project shaders. */
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.9);
+    transition: color 0.35s ease, text-shadow 0.35s ease;
+}
+
+.projects-tab + .projects-tab::before {
+    content: "/";
+    position: absolute;
+    left: -18px;
+    color: var(--grey);
+    opacity: 0.6;
+    pointer-events: none;
+}
+
+.projects-tab::after {
+    content: "";
+    position: absolute;
+    bottom: -2px;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.4s ease;
+}
+
+.projects-tab:hover {
+    color: var(--white);
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.9), 0 0 8px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.projects-tab:hover::after,
+.projects-tab[aria-current="page"]::after {
+    transform: scaleX(1);
+}
+
+.projects-tab[aria-current="page"] {
+    color: var(--accent);
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.9), 0 0 8px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+
+.projects-tab:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 4px;
+}
+
 #projects .section-header-row {
     margin-inline: 0;
     margin-bottom: 20px;
@@ -41,6 +116,14 @@
         opacity var(--project-bg-fade) var(--project-bg-fade-ease),
         visibility 0s linear var(--project-bg-fade);
     overflow: hidden;
+}
+
+/* Dims the shader so text reads on top of it, most heavily toward the stats at the bottom. */
+.project-balatro-fixed-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgb(10 14 12 / 0.3), rgb(10 14 12 / 0.45) 55%, rgb(10 14 12 / 0.8));
 }
 
 .project-balatro-fixed-bg.is-visible,
@@ -141,6 +224,13 @@
     padding: 0 0 0 120px;
 }
 
+.expanded-media {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+}
+
 .expanded-visual {
     position: relative;
     aspect-ratio: 16/9;
@@ -149,8 +239,9 @@
     border: 1px solid var(--border-color);
 }
 
+/* 420px is the header, title, stats and padding around the visual; short screens shrink the visual instead of clipping the card. */
 #projects:not(.is-unpinned) .expanded-visual {
-    max-height: min(48vh, 520px);
+    max-height: min(48vh, 520px, calc(var(--frame) - 420px));
 }
 
 .expanded-image {
@@ -177,7 +268,7 @@
 }
 
 .tech-inline {
-    background: #672d2a;
+    background: color-mix(in srgb, var(--accent) 45%, #0a0e0c);
     padding: 0 3px;
     border-radius: 2px;
     box-decoration-break: clone;
@@ -187,6 +278,37 @@
 .expanded-links {
     display: flex;
     gap: 40px;
+}
+
+.project-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 40px;
+    margin: 0;
+}
+
+.project-stats div {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+}
+
+.project-stats dd {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.9rem;
+    line-height: 1;
+    color: var(--white);
+    text-shadow: 0 1px 6px rgb(0 0 0 / 0.85);
+}
+
+.project-stats dt {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #c2c2c2;
+    text-shadow: 0 1px 4px rgb(0 0 0 / 0.85);
 }
 
 .expanded-link {
@@ -267,6 +389,11 @@
     scroll-snap-align: start;
 }
 
+#projects:not(.is-unpinned)[data-track="games"] .projects-interactive-list,
+#projects:not(.is-unpinned)[data-track="games"] .projects-progress-dots {
+    flex-direction: row-reverse;
+}
+
 #projects.is-unpinned {
     min-height: auto;
     height: auto;
@@ -292,6 +419,33 @@
     overflow: visible;
     justify-content: flex-start;
     padding-bottom: 56px;
+}
+
+/* Narrow desktops: give the description column more room so it doesn't wrap into a tall block. */
+@media (min-width: 769px) and (max-width: 1200px) {
+    .expanded-inner {
+        grid-template-columns: 1.3fr 1fr;
+        gap: 40px;
+        padding-left: 64px;
+    }
+
+    .full-description {
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+
+    .expanded-details {
+        gap: 28px;
+    }
+
+    .project-stats {
+        flex-wrap: nowrap;
+        gap: 24px;
+    }
+
+    .project-stats div {
+        min-width: 0;
+    }
 }
 
 @media (max-width: 768px) {
@@ -358,6 +512,14 @@
         line-height: 1.65;
         text-align: left;
         margin: 0;
+    }
+
+    .project-stats {
+        gap: 12px 24px;
+    }
+
+    .project-stats dd {
+        font-size: 1.6rem;
     }
 
     .expanded-links {

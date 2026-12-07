@@ -70,53 +70,16 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-family: 'Press Start 2P', 'Martian Mono', monospace;
-	font-size: 1.75rem;
-	color: #0a0e0c;
-	position: relative;
-	z-index: 2;
-}
-
-
-.tier-label::after {
-	content: "";
-	position: absolute;
-	inset: 8px;
-	display: flex;
-	align-items: center;
-	justify-content: center;
 	text-align: center;
-	padding: 10px 12px;
-	background: rgb(10 14 12 / 0.97);
-	border: 1px solid var(--border-color);
-	border-radius: 16px;
+	padding: 10px 14px;
 	font-family: var(--font-mono);
 	font-size: 0.82rem;
 	font-weight: 700;
 	line-height: 1.45;
 	letter-spacing: 0.02em;
 	text-transform: lowercase;
-	color: var(--white);
-	opacity: 0;
-	transform: scale(0.94);
-	transition: opacity 0.2s ease, transform 0.2s ease;
-	pointer-events: none;
-	z-index: 20;
+	color: #0a0e0c;
 }
-
-.tier-label:hover {
-	z-index: 20;
-}
-
-.tier-label:hover::after {
-	opacity: 1;
-	transform: scale(1);
-}
-
-.tier-s .tier-label::after { content: "things I'm very good at"; border-color: var(--tier-s); color: #d74945; }
-.tier-a .tier-label::after { content: "things I'm good at"; border-color: var(--tier-a); color: var(--tier-a); }
-.tier-b .tier-label::after { content: "things I'm comfortable with"; border-color: var(--tier-b); color: var(--tier-b); }
-.tier-c .tier-label::after { content: "things I've worked with"; border-color: var(--tier-c); color: var(--tier-c); }
 
 .tier-s .tier-label { background: var(--tier-s); }
 .tier-a .tier-label { background: var(--tier-a); }
@@ -251,23 +214,9 @@
 
 	.tier-label {
 		justify-content: flex-start;
-		gap: 14px;
-		padding: 14px 20px;
-		font-family: var(--font-mono);
-		font-size: 1.3rem;
-		letter-spacing: 0.06em;
-	}
-
-	.tier-label::after {
-		position: static;
-		inset: auto;
-		background: none;
-		border: none;
-		padding: 0;
-		font-size: 0.78rem;
-		opacity: 1;
-		transform: none;
-		letter-spacing: 0.02em;
+		text-align: left;
+		padding: 12px 20px;
+		font-size: 0.8rem;
 	}
 
 	.tier-cell {

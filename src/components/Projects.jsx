@@ -1,18 +1,30 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { PROJECTS } from '../data/projects';
+import { Link, useParams } from 'react-router-dom';
+import { PROJECTS, TRACKS } from '../data/projects';
 import './Projects.css';
 
 const Balatro = lazy(() => import('./Balatro'));
 const VimArenaBackground = lazy(() => import('./VimArenaBackground'));
 
-const BACKGROUNDS = PROJECTS.map((project) => {
-    const title = project.title.toLowerCase();
+function backgroundFor(project) {
+    const title = project?.title.toLowerCase() ?? '';
     if (title.includes('joqer') || title.includes('balatro')) return 'balatro';
     if (title.includes('vim') || title.includes('arena')) return 'vimarena';
     return null;
-});
+}
+
+// A route id is either a track ("games") or a project; a project keeps the current track when it belongs to it.
+// Anything else (the home route) falls back to the first track, so software is the default.
+function trackFor(id, current) {
+    if (TRACKS.some((t) => t.id === id)) return id;
+    const project = PROJECTS.find((p) => p.id === id);
+    if (!project) return TRACKS[0].id;
+    return project.tracks.includes(current) ? current : project.tracks[0];
+}
 
 const BG_FADE_MS = 500;
+// Games slide the other way so the two tracks feel distinct.
+const REVERSED_TRACKS = new Set(['games']);
 
 class BackgroundBoundary extends Component {
     state = { failed: false };
@@ -22,6 +34,42 @@ class BackgroundBoundary extends Component {
     render() {
         return this.state.failed ? null : this.props.children;
     }
+}
+
+function ProjectVideo({ src, poster, title }) {
+    const ref = useRef(null);
+
+    useEffect(() => {
+        const video = ref.current;
+        if (!video) return;
+        const io = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    // play() rejects when the browser blocks autoplay; the poster stays up, which is fine.
+                    video.play().catch(() => {});
+                } else {
+                    video.pause();
+                }
+            },
+            { threshold: 0.25 }
+        );
+        io.observe(video);
+        return () => io.disconnect();
+    }, []);
+
+    return (
+        <video
+            ref={ref}
+            className="expanded-image"
+            src={src}
+            poster={poster}
+            loop
+            muted
+            playsInline
+            preload="none"
+            aria-label={`${title} preview`}
+        />
+    );
 }
 
 const REST = 0.25;
@@ -39,6 +87,33 @@ export default function Projects() {
     const unpinned = isNarrowScreen;
 
     const geomRef = useRef({ frame: 0, nav: 0, sectionTop: 0, segs: 1 });
+    const { projectId } = useParams();
+    const [category, setCategory] = useState(() => trackFor(projectId, TRACKS[0].id));
+    const [prevProjectId, setPrevProjectId] = useState(projectId);
+    if (projectId !== prevProjectId) {
+        setPrevProjectId(projectId);
+        setCategory(trackFor(projectId, category));
+    }
+    const visible = PROJECTS.filter((p) => p.tracks.includes(category));
+    const firstJumpRef = useRef(true);
+    const [copiedId, setCopiedId] = useState(null);
+    const copyTimerRef = useRef(0);
+
+    useEffect(() => () => clearTimeout(copyTimerRef.current), []);
+
+    const copyProjectLink = async (e, id) => {
+        if (!navigator.clipboard?.writeText) return;
+        e.preventDefault();
+        try {
+            await navigator.clipboard.writeText(`${window.location.origin}/projects/${id}`);
+        } catch {
+            window.location.assign(`/projects/${id}`);
+            return;
+        }
+        setCopiedId(id);
+        clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = setTimeout(() => setCopiedId(null), 1600);
+    };
 
     useEffect(() => {
         const mq = window.matchMedia('(max-width: 768px)');
@@ -61,11 +136,12 @@ export default function Projects() {
         let frame = 0;
         let nav = 0;
         let idle = 0;
+        const dir = REVERSED_TRACKS.has(category) ? 1 : -1;
         const measure = () => {
             const bar = document.querySelector('.navbar');
             nav = bar ? bar.offsetHeight : 0;
             frame = window.innerHeight - nav;
-            max = track.scrollWidth - track.clientWidth;
+            max = (track.children.length - 1) * track.clientWidth;
             segs = Math.max(track.children.length - 1, 1);
             geomRef.current = {
                 frame,
@@ -87,11 +163,11 @@ export default function Projects() {
             const t = Math.min(Math.max((frac - REST) / TRAVEL, 0), 1);
             const eased = t * t * (3 - 2 * t);
             const x = ((idx + eased) / segs) * max;
-            const bgIndex = Math.min(eased < 0.5 ? idx : idx + 1, PROJECTS.length - 1);
+            const bgIndex = Math.min(eased < 0.5 ? idx : idx + 1, track.children.length - 1);
 
             const pinned = rect.top <= nav && rect.bottom > nav;
 
-            track.style.transform = `translate3d(${-x}px, 0, 0)`;
+            track.style.transform = `translate3d(${dir * x}px, 0, 0)`;
 
             if (bgIndex !== currentIndexRef.current) {
                 currentIndexRef.current = bgIndex;
@@ -134,17 +210,19 @@ export default function Projects() {
             section.classList.remove('is-scrolling');
             track.style.transform = '';
         };
-    }, [unpinned]);
+    }, [unpinned, category]);
 
-    const scrollToProject = useCallback((i) => {
+    const scrollToProject = useCallback((i, behavior = 'smooth') => {
         const { frame, nav, sectionTop, segs } = geomRef.current;
         if (!frame) return;
         const raw = i >= segs ? segs - REST / 2 : i + REST / 2;
-        window.scrollTo({ top: raw * frame + sectionTop - nav, behavior: 'smooth' });
+        window.scrollTo({ top: raw * frame + sectionTop - nav, behavior });
     }, []);
 
     useEffect(() => {
         if (unpinned) return;
+        const forward = REVERSED_TRACKS.has(category) ? ['ArrowLeft', 'h'] : ['ArrowRight', 'l'];
+        const back = REVERSED_TRACKS.has(category) ? ['ArrowRight', 'l'] : ['ArrowLeft', 'h'];
         const onKey = (e) => {
             if (e.defaultPrevented || !isPinnedRef.current) return;
             if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -152,11 +230,12 @@ export default function Projects() {
             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.isContentEditable) return;
 
             const at = currentIndexRef.current;
+            const last = (trackRef.current?.children.length ?? 1) - 1;
             let next = null;
-            if (e.key === 'ArrowRight') next = Math.min(at + 1, PROJECTS.length - 1);
-            else if (e.key === 'ArrowLeft') next = Math.max(at - 1, 0);
+            if (forward.includes(e.key)) next = Math.min(at + 1, last);
+            else if (back.includes(e.key)) next = Math.max(at - 1, 0);
             else if (e.key === 'Home') next = 0;
-            else if (e.key === 'End') next = PROJECTS.length - 1;
+            else if (e.key === 'End') next = last;
             if (next === null) return;
 
             e.preventDefault();
@@ -164,18 +243,38 @@ export default function Projects() {
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, [unpinned, scrollToProject]);
+    }, [unpinned, category, scrollToProject]);
+
+    useEffect(() => {
+        const isTrack = TRACKS.some((t) => t.id === projectId);
+        const i = isTrack ? 0 : PROJECTS.filter((p) => p.tracks.includes(category)).findIndex((p) => p.id === projectId);
+        if (i < 0) return;
+        const behavior = firstJumpRef.current ? 'instant' : 'smooth';
+        firstJumpRef.current = false;
+        let cancelled = false;
+        // Wait for web fonts so the layout above the project has settled before jumping.
+        document.fonts.ready.then(() => {
+            if (cancelled) return;
+            if (!unpinned) scrollToProject(i, behavior);
+            else if (isTrack) sectionRef.current?.scrollIntoView({ behavior });
+            else trackRef.current?.children[i]?.scrollIntoView({ block: 'start', behavior });
+        });
+        return () => {
+            cancelled = true;
+        };
+    }, [projectId, category, unpinned, scrollToProject]);
 
     const showShader = !unpinned;
     const pinned = showShader && isPinned;
-    const currentBg = BACKGROUNDS[currentIndex];
+    const currentBg = backgroundFor(visible[currentIndex]);
 
     return (
         <section
             id="projects"
             className={`section projects-modern-view${unpinned ? ' is-unpinned' : ''}`}
             ref={sectionRef}
-            style={{ '--project-count': PROJECTS.length }}
+            data-track={category}
+            style={{ '--project-count': visible.length }}
         >
             <div className="projects-pin">
                 {showShader && (
@@ -184,8 +283,6 @@ export default function Projects() {
                         <Suspense fallback={null}>
                             <div className={`project-balatro-fixed-bg ${pinned && currentBg === 'balatro' ? 'is-visible' : ''}`}>
                                 <Balatro
-                                    color1="#d9534f"
-                                    color2="#1B4A73"
                                     color3="#0a0e0c"
                                     active={pinned && currentBg === 'balatro'}
                                     fadeMs={BG_FADE_MS}
@@ -205,13 +302,26 @@ export default function Projects() {
 
                 <div className="section-header-row">
                     <span className="section-index">01</span>
-                    <div>
+                    <div className="projects-header">
                         <h2 className="section-title"><span>Projects</span></h2>
+                        <nav className="projects-tabs" aria-label="Project categories">
+                            {TRACKS.map((t) => (
+                                <Link
+                                    key={t.id}
+                                    to={`/projects/${t.id}`}
+                                    replace
+                                    className="projects-tab"
+                                    aria-current={t.id === category ? 'page' : undefined}
+                                >
+                                    {t.label}
+                                </Link>
+                            ))}
+                        </nav>
                     </div>
                 </div>
 
                 <div className="projects-interactive-list" ref={trackRef}>
-                    {PROJECTS.map((project, i) => (
+                    {visible.map((project, i) => (
                         <div key={project.id} className="project-entry">
                             <div className="project-entry-main">
                                 <div className="entry-index">{String(i + 1).padStart(2, '0')}</div>
@@ -226,30 +336,30 @@ export default function Projects() {
 
                             <div className="project-expanded-area">
                                 <div className="expanded-inner">
-                                    <div className="expanded-visual">
-                                        {project.video ? (
-                                            <video
-                                                className="expanded-image"
-                                                src={project.video}
-                                                poster={project.image}
-                                                autoPlay
-                                                loop
-                                                muted
-                                                playsInline
-                                                preload="metadata"
-                                                aria-label={`${project.title} preview`}
-                                            />
-                                        ) : (
-                                            <img
-                                                src={project.image}
-                                                alt={project.title}
-                                                className="expanded-image"
-                                                loading="lazy"
-                                                decoding="async"
-                                                width="1280"
-                                                height="720"
-                                            />
-                                        )}
+                                    <div className="expanded-media">
+                                        <div className="expanded-visual">
+                                            {project.video ? (
+                                                <ProjectVideo src={project.video} poster={project.image} title={project.title} />
+                                            ) : (
+                                                <img
+                                                    src={project.image}
+                                                    alt={project.title}
+                                                    className="expanded-image"
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                    width="1280"
+                                                    height="720"
+                                                />
+                                            )}
+                                        </div>
+                                        <dl className="project-stats">
+                                            {project.stats.map((stat) => (
+                                                <div key={stat.label}>
+                                                    <dt>{stat.label}</dt>
+                                                    <dd>{stat.value}</dd>
+                                                </div>
+                                            ))}
+                                        </dl>
                                     </div>
 
                                     <div className="expanded-details">
@@ -263,6 +373,13 @@ export default function Projects() {
                                                     try it
                                                 </a>
                                             )}
+                                            <a
+                                                href={`/projects/${project.id}`}
+                                                className="expanded-link"
+                                                onClick={(e) => copyProjectLink(e, project.id)}
+                                            >
+                                                {copiedId === project.id ? 'link copied' : 'share'}
+                                            </a>
                                         </div>
                                     </div>
                                 </div>
@@ -275,14 +392,14 @@ export default function Projects() {
                 {!unpinned && (
                     <nav className="projects-progress" aria-label="Projects">
                         <ol className="projects-progress-dots">
-                            {PROJECTS.map((project, i) => (
+                            {visible.map((project, i) => (
                                 <li key={project.id}>
                                     <button
                                         type="button"
                                         className={`projects-progress-dot${i === currentIndex ? ' is-current' : ''}`}
                                         onClick={() => scrollToProject(i)}
                                         aria-current={i === currentIndex ? 'true' : undefined}
-                                        aria-label={`${project.title} — project ${i + 1} of ${PROJECTS.length}`}
+                                        aria-label={`${project.title} — project ${i + 1} of ${visible.length}`}
                                     />
                                 </li>
                             ))}
@@ -293,15 +410,15 @@ export default function Projects() {
             </div>
 
             {!unpinned &&
-                PROJECTS.map((project, i) => (
+                visible.map((project, i) => (
                     <div
                         key={`snap-${project.id}`}
                         className="projects-snap"
                         aria-hidden="true"
                         style={{
                             '--snap-at':
-                                i >= PROJECTS.length - 1
-                                    ? PROJECTS.length - 1 - REST / 2
+                                i >= visible.length - 1
+                                    ? visible.length - 1 - REST / 2
                                     : i + REST / 2,
                         }}
                     />

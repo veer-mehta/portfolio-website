@@ -60,7 +60,12 @@ const SKILL_GROUPS = [
 	},
 ];
 
-const TIERS = ['S', 'A', 'B', 'C'];
+const TIERS = [
+	{ id: 'S', label: "things I'm very good at" },
+	{ id: 'A', label: "things I'm good at" },
+	{ id: 'B', label: "things I'm comfortable with" },
+	{ id: 'C', label: "things I've worked with" },
+];
 
 export default function Skills() {
 	return (
@@ -82,9 +87,9 @@ export default function Skills() {
 					))}
 				</div>
 
-				{TIERS.map((tier) => (
+				{TIERS.map(({ id: tier, label }) => (
 					<div key={tier} className={`tier-row tier-${tier.toLowerCase()}`}>
-						<span className="tier-label" aria-label={`Tier ${tier}`}>{tier}</span>
+						<span className="tier-label">{label}</span>
 						{SKILL_GROUPS.map((group) => (
 							<div key={group.category} className="tier-cell" data-cat={group.category}>
 								{group.skills
@@ -94,7 +99,7 @@ export default function Skills() {
 											key={skill.name}
 											className="skill-card"
 											tabIndex={0}
-											aria-label={`${skill.name}, ${group.category}, tier ${tier}`}
+											aria-label={`${skill.name}, ${group.category}, ${label}`}
 										>
 											<span className="skill-icon">{skill.icon}</span>
 											<span className="skill-name">{skill.name}</span>

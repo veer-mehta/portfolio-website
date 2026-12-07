@@ -12,7 +12,7 @@ function setMeta(attribute, key, content) {
   el.setAttribute('content', content);
 }
 
-export default function Seo({ title, description, path = '/', noindex = false }) {
+export default function Seo({ title, description, path = '/', image = '/og-image.jpg', noindex = false }) {
   useEffect(() => {
     const url = `${SITE}${path}`;
 
@@ -23,6 +23,8 @@ export default function Seo({ title, description, path = '/', noindex = false })
     setMeta('property', 'og:url', url);
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
+    setMeta('property', 'og:image', `${SITE}${image}`);
+    setMeta('name', 'twitter:image', `${SITE}${image}`);
 
     setMeta(
       'name',
@@ -42,7 +44,7 @@ export default function Seo({ title, description, path = '/', noindex = false })
       document.head.appendChild(canonical);
     }
     canonical.href = url;
-  }, [title, description, path, noindex]);
+  }, [title, description, path, image, noindex]);
 
   return null;
 }
