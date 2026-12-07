@@ -19,6 +19,17 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 	const linkRefs = useRef({});
 	const navRef = useRef(null);
 	const [underline, setUnderline] = useState({ left: 0, top: 0, width: 0 });
+	// While a nav action smooth-scrolls, the highlight stays on its target instead of
+	// flicking through every section on the way. Released once scrolling goes idle.
+	const pinnedRef = useRef(null);
+	const releaseRef = useRef(0);
+
+	const pinActive = (id) => {
+		pinnedRef.current = id;
+		setActiveSection(id);
+		clearTimeout(releaseRef.current);
+		releaseRef.current = setTimeout(() => { pinnedRef.current = null; }, 400);
+	};
 
 	const isHome = location.pathname === "/" || location.pathname.startsWith("/projects/");
 
@@ -105,21 +116,10 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 	}, [menuOpen]);
 
 	useEffect(() => {
-		let bounds = [];
-		const measure = () => {
-			bounds = MENU_ITEMS.filter((item) => item.id !== "home")
-				.map((item) => {
-					const el = document.getElementById(item.sectionId);
-					if (!el) return null;
-					const rect = el.getBoundingClientRect();
-					return {
-						id: item.id,
-						top: rect.top + window.scrollY,
-						bottom: rect.bottom + window.scrollY,
-					};
-				})
-				.filter(Boolean);
-		};
+		// Read section positions live: their heights change after load (project track switch, media, fonts).
+		const sections = MENU_ITEMS.filter((item) => item.id !== "home")
+			.map((item) => ({ id: item.id, el: document.getElementById(item.sectionId) }))
+			.filter((s) => s.el);
 
 		const handleScroll = () => {
 			const y = window.scrollY;
@@ -129,23 +129,25 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 				setActiveSection("");
 				return;
 			}
+			if (pinnedRef.current) return;
 			if (y < 150) {
 				setActiveSection("home");
 				return;
 			}
-
-			const probe = y + window.innerHeight * 0.4;
-			let current = "home";
-			for (const b of bounds) {
-				if (b.top <= probe && b.bottom >= probe) {
-					current = b.id;
-					break;
-				}
+			// At the very bottom the last section may never reach the probe line.
+			if (y + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+				setActiveSection(sections[sections.length - 1]?.id ?? "home");
+				return;
 			}
-			setActiveSection(current);
+
+			const probe = window.innerHeight * 0.4;
+			const hit = sections.find(({ el }) => {
+				const rect = el.getBoundingClientRect();
+				return rect.top <= probe && rect.bottom >= probe;
+			});
+			setActiveSection(hit ? hit.id : "home");
 		};
 
-		measure();
 		handleScroll();
 
 		let raf = 0;
@@ -157,16 +159,36 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 				});
 			}
 		};
-		const onResize = () => {
-			measure();
+
+		const release = () => {
+			clearTimeout(releaseRef.current);
+			if (!pinnedRef.current) return;
+			pinnedRef.current = null;
+			schedule();
+		};
+		// scrollend marks the end exactly; older browsers fall back to 150ms without scroll events.
+		const hasScrollEnd = "onscrollend" in window;
+		const onScroll = () => {
+			if (pinnedRef.current) {
+				clearTimeout(releaseRef.current);
+				if (!hasScrollEnd) releaseRef.current = setTimeout(release, 150);
+			}
 			schedule();
 		};
 
-		window.addEventListener("scroll", schedule, { passive: true });
-		window.addEventListener("resize", onResize);
+		// A section can change height without any scroll event, e.g. switching project tracks.
+		const ro = new ResizeObserver(schedule);
+		for (const { el } of sections) ro.observe(el);
+
+		window.addEventListener("scroll", onScroll, { passive: true });
+		if (hasScrollEnd) window.addEventListener("scrollend", release);
+		window.addEventListener("resize", schedule);
 		return () => {
-			window.removeEventListener("scroll", schedule);
-			window.removeEventListener("resize", onResize);
+			ro.disconnect();
+			clearTimeout(releaseRef.current);
+			window.removeEventListener("scroll", onScroll);
+			window.removeEventListener("scrollend", release);
+			window.removeEventListener("resize", schedule);
 			if (raf) cancelAnimationFrame(raf);
 		};
 	}, [isHome]);
@@ -181,6 +203,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 
 			if (e.key === "G") {
 				e.preventDefault();
+				pinActive(MENU_ITEMS[MENU_ITEMS.length - 1].id);
 				window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
 				return;
 			}
@@ -189,6 +212,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 				if (now - lastG < 500) {
 					e.preventDefault();
 					lastG = 0;
+					pinActive("home");
 					window.scrollTo({ top: 0, behavior: "smooth" });
 				} else {
 					lastG = now;
@@ -198,14 +222,15 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 			if (e.key !== "j" && e.key !== "k") return;
 
 			const nav = navRef.current?.offsetHeight ?? 0;
-			const tops = MENU_ITEMS.map((item) => document.getElementById(item.sectionId))
-				.filter(Boolean)
-				.map((el) => ({ el, top: el.getBoundingClientRect().top - nav }));
+			const tops = MENU_ITEMS.map((item) => ({ id: item.id, el: document.getElementById(item.sectionId) }))
+				.filter((s) => s.el)
+				.map((s) => ({ ...s, top: s.el.getBoundingClientRect().top - nav }));
 			const target = e.key === "j"
 				? tops.find((s) => s.top > 2)
 				: tops.findLast((s) => s.top < -2);
 			if (!target) return;
 			e.preventDefault();
+			pinActive(target.id);
 			target.el.scrollIntoView({ behavior: "smooth" });
 		};
 		window.addEventListener("keydown", onKey);
@@ -220,15 +245,16 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 			return;
 		}
 		if (item.id === "home") {
+			pinActive("home");
 			window.scrollTo({ top: 0, behavior: "smooth" });
 			navigate("/", { replace: true });
 			return;
 		}
 		const el = document.getElementById(item.sectionId);
 		if (el) {
+			pinActive(item.id);
 			el.scrollIntoView({ behavior: "smooth" });
 			window.history.pushState(null, "", `/#${item.sectionId}`);
-			setActiveSection(item.id);
 		}
 	};
 
@@ -236,6 +262,7 @@ export default function Navbar({ paletteOpen = false, onTogglePalette }) {
 		e.preventDefault();
 		setMenuOpen(false);
 		if (isHome) {
+			pinActive("home");
 			window.scrollTo({ top: 0, behavior: "smooth" });
 			navigate("/", { replace: true });
 		} else {

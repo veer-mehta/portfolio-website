@@ -1,6 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Link } from "react-router-dom";
-import { FaCode, FaGamepad, FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaEnvelope, FaFileAlt } from "react-icons/fa";
 import { CONTACT_EMAIL, useCopyEmail } from "../hooks/useCopyEmail";
 import GameOfLife from "./GameOfLife";
 import "./Hero.css";
@@ -14,24 +13,16 @@ const EMAIL_LABEL = {
 	error: CONTACT_EMAIL,
 };
 
-export default function Hero() {
-	const [loaded, setLoaded] = useState(false);
-	const [pillText, setPillText] = useState(DEFAULT_TEXT);
-	const [copyState, copyEmail] = useCopyEmail();
+// Animates text from its current value to a target through random glyphs.
+function useScramble(initial) {
+	const [text, setText] = useState(initial);
+	const textRef = useRef(initial);
+	const intervalRef = useRef(null);
 
-	const pillTextRef = useRef(DEFAULT_TEXT);
-	const animIntervalRef = useRef(null);
-	const resetTimerRef = useRef(null);
+	const scrambleTo = useCallback((targetText) => {
+		clearInterval(intervalRef.current);
 
-	useEffect(() => {
-		const timer = setTimeout(() => setLoaded(true), 500);
-		return () => clearTimeout(timer);
-	}, []);
-
-	const runScramble = useCallback((targetText) => {
-		clearInterval(animIntervalRef.current);
-
-		const fromText = pillTextRef.current;
+		const fromText = textRef.current;
 		const maxLen = Math.max(fromText.length, targetText.length);
 		const FRAME_INTERVAL = 24;
 		const resizeFrames = 18;
@@ -40,7 +31,7 @@ export default function Hero() {
 		const glyphBuffer = Array.from({ length: maxLen }, () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)]);
 		let frame = 0;
 
-		animIntervalRef.current = setInterval(() => {
+		intervalRef.current = setInterval(() => {
 			frame++;
 			let output = "";
 
@@ -66,33 +57,43 @@ export default function Hero() {
 					}
 				}
 			} else {
-				clearInterval(animIntervalRef.current);
-				setPillText(targetText);
-				pillTextRef.current = targetText;
-				return;
+				clearInterval(intervalRef.current);
+				output = targetText;
 			}
 
-			setPillText(output);
-			pillTextRef.current = output;
+			setText(output);
+			textRef.current = output;
 		}, FRAME_INTERVAL);
+	}, []);
+
+	useEffect(() => () => clearInterval(intervalRef.current), []);
+
+	return [text, scrambleTo];
+}
+
+export default function Hero() {
+	const [loaded, setLoaded] = useState(false);
+	const [pillText, scramblePill] = useScramble(DEFAULT_TEXT);
+	const [copyState, copyEmail] = useCopyEmail();
+	const resetTimerRef = useRef(null);
+
+	useEffect(() => {
+		const timer = setTimeout(() => setLoaded(true), 500);
+		return () => clearTimeout(timer);
 	}, []);
 
 	useEffect(() => {
 		const onReseed = () => {
 			clearTimeout(resetTimerRef.current);
-			runScramble("reseeded");
-			resetTimerRef.current = setTimeout(() => runScramble(DEFAULT_TEXT), 1600);
+			scramblePill("reseeded");
+			resetTimerRef.current = setTimeout(() => scramblePill(DEFAULT_TEXT), 1600);
 		};
 		window.addEventListener("vm:life-reseed", onReseed);
-		return () => window.removeEventListener("vm:life-reseed", onReseed);
-	}, [runScramble]);
-
-	useEffect(() => {
 		return () => {
-			clearInterval(animIntervalRef.current);
+			window.removeEventListener("vm:life-reseed", onReseed);
 			clearTimeout(resetTimerRef.current);
 		};
-	}, []);
+	}, [scramblePill]);
 
 	return (
 		<section className="hero" id="hero-section">
@@ -112,32 +113,7 @@ export default function Hero() {
 						can build, break, and optimize.
 					</p>
 
-					<div className="hero-console" aria-label="Quick profile">
-						<div className="console-cell" data-life-clear>
-							<span>now</span>
-							<strong>swe intern @ greycube, till dec 2026</strong>
-						</div>
-						<div className="console-cell" data-life-clear>
-							<span>open to</span>
-							<strong>backend &amp; game dev roles</strong>
-						</div>
-						<div className="console-cell" data-life-clear>
-							<span>stack</span>
-							<strong>react / node / python / pgsql</strong>
-						</div>
-						<div className="console-cell" data-life-clear>
-							<span>learning</span>
-							<strong>golang, opengl</strong>
-						</div>
-					</div>
-
 					<div className="hero-actions" data-life-clear>
-						<Link to="/projects/software" className="hero-action primary">
-							<FaCode /> software projects
-						</Link>
-						<Link to="/projects/games" className="hero-action primary">
-							<FaGamepad /> game projects
-						</Link>
 						<a
 							href="https://github.com/veer-mehta"
 							target="_blank"

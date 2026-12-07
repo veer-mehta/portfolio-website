@@ -131,12 +131,8 @@
 .skill-card::before {
 	content: "";
 	position: absolute;
-	top: 50%;
-	left: 50%;
-	translate: -50% -50%;
-	width: 100%;
-	aspect-ratio: 1;
-	border-radius: 16px;
+	inset: 0;
+	border-radius: 12px;
 	background: var(--tier-fill, transparent);
 	opacity: 0;
 	transition: opacity 0.25s ease;
@@ -259,6 +255,11 @@
 		text-overflow: clip;
 		line-height: 1.35;
 		font-size: clamp(0.62rem, 2.4vw, 0.8rem);
+	}
+
+	/* Cards are narrow here; let the highlight reach slightly past them so long labels stay on it. */
+	.skill-card::before {
+		inset: 0 -3px;
 	}
 }
 

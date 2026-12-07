@@ -4,10 +4,27 @@ import {
 	SiDocker, SiFirebase, SiDjango, SiFlask, SiMongodb, SiApachespark,
 	SiUnity, SiGodotengine, SiEthereum, SiGithub, SiPostman,
 	SiPostgresql, SiN8N, SiFastapi, SiFrappe, SiExpress,
-	SiBlender, SiP5Dotjs
+	SiBlender, SiP5Dotjs, SiGo
 } from 'react-icons/si';
 import { FaMeteor } from 'react-icons/fa';
 import './Skills.css';
+
+// react-icons has no hexagon C# logo (Simple Icons dropped it), so it is drawn here
+// to match the C++ hexagon: a C and a small # cut out of a solid hexagon.
+function CSharpIcon() {
+	return (
+		<svg viewBox="0 0 24 24" width="1em" height="1em" fill="currentColor" aria-hidden="true">
+			<mask id="csharp-cutout">
+				<rect width="24" height="24" fill="white" />
+				<g fill="none" stroke="black">
+					<path d="M13.54 8.46 A5 5 0 1 0 13.54 15.54" strokeWidth="2.4" />
+					<path d="M16.4 9.9v4.2M18.2 9.9v4.2M15.2 11.1h4.2M15.2 12.9h4.2" strokeWidth="0.9" />
+				</g>
+			</mask>
+			<path d="M12 1l9.53 5.5v11L12 23l-9.53-5.5v-11z" mask="url(#csharp-cutout)" />
+		</svg>
+	);
+}
 
 const SKILL_GROUPS = [
 	{
@@ -15,10 +32,12 @@ const SKILL_GROUPS = [
 		skills: [
 			{ name: 'Python', icon: <SiPython />, tier: 'S' },
 			{ name: 'JavaScript', icon: <SiJavascript />, tier: 'A' },
-			{ name: 'TypeScript', icon: <SiTypescript />, tier: 'B' },
+			{ name: 'TypeScript', icon: <SiTypescript />, tier: 'A' },
 			{ name: 'C++', icon: <SiCplusplus />, tier: 'S' },
 			{ name: 'Lua', icon: <SiLua />, tier: 'C' },
-			{ name: 'Solidity', icon: <SiSolidity />, tier: 'C' },
+			{ name: 'Solidity', icon: <SiSolidity />, tier: 'A' },
+			{ name: 'Go', icon: <SiGo />, tier: 'B' },
+			{ name: 'C# (CSharp)', icon: <CSharpIcon />, tier: 'B' },
 			{ name: 'PostgreSQL', icon: <SiPostgresql />, tier: 'A' },
 		],
 	},
@@ -29,10 +48,10 @@ const SKILL_GROUPS = [
 			{ name: 'Django', icon: <SiDjango />, tier: 'A' },
 			{ name: 'Flask', icon: <SiFlask />, tier: 'A' },
 			{ name: 'FastAPI', icon: <SiFastapi />, tier: 'S' },
-			{ name: 'Frappe', icon: <SiFrappe />, tier: 'C' },
+			{ name: 'Frappe', icon: <SiFrappe />, tier: 'A' },
 			{ name: 'MongoDB', icon: <SiMongodb />, tier: 'B' },
 			{ name: 'Firebase', icon: <SiFirebase />, tier: 'C' },
-			{ name: 'Express.js', icon: <SiExpress />, tier: 'B' },
+			{ name: 'Express.js', icon: <SiExpress />, tier: 'S' },
 		],
 	},
 	{
@@ -53,7 +72,7 @@ const SKILL_GROUPS = [
 			{ name: 'Postman', icon: <SiPostman />, tier: 'A' },
 			{ name: 'Docker', icon: <SiDocker />, tier: 'S' },
 			{ name: 'Ethers.js', icon: <SiEthereum />, tier: 'C' },
-			{ name: 'PySpark', icon: <SiApachespark />, tier: 'C' },
+			{ name: 'PySpark', icon: <SiApachespark />, tier: 'A' },
 			{ name: 'Selenium', icon: <SiSelenium />, tier: 'B' },
 			{ name: 'n8n', icon: <SiN8N />, tier: 'A' },
 		],
