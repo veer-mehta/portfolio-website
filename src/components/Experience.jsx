@@ -9,7 +9,7 @@ const EXPERIENCES = [
 		company: "GreyCube Technologies",
 		location: "Ahmedabad",
 		bullets: [
-			<>Built a <b className="exp-hl">multi-tenant SaaS platform</b> that provisions isolated Frappe/ERPNext instances via Docker.</>,
+			<>Built a <b className="exp-hl">multi-tenant SaaS platform</b> that provisions isolated Frappe/ERPNext instances via Docker, cutting new-site setup from <b className="exp-hl">1.5–2 hours to 10–15 minutes</b>.</>,
 			<>Designed the <b className="exp-hl">full bench lifecycle</b>, from spin up, to teardown, without touching other tenants.</>,
 			<>Created a <b className="exp-hl">meeting scheduler</b> where clients browse agent availability from open tickets and book slots for meetings with the agent.</>,
 		],
@@ -24,9 +24,9 @@ const EXPERIENCES = [
 		location: "Pennsylvania, USA (Remote)",
 		bullets: [
 			<>Automated a POS system end-to-end with Selenium, <b className="exp-hl">eliminating manual data entry</b> workflows.</>,
-			<>Added a <b className="exp-hl">natural language layer</b> so operators run complex workflows through plain text commands.</>,
+			<>Built a <b className="exp-hl">natural language layer</b> with Gemini and LangChain so operators run complex workflows through plain text commands.</>,
 		],
-		stack: ["Python", "Selenium", "NLP", "Web Automation"],
+		stack: ["Python", "Selenium", "LangChain", "Gemini"],
 		side: 'left',
 	},
 ];
